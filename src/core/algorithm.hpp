@@ -4,6 +4,7 @@
 #include <span>
 #include <vector>
 namespace scan {
+class RegistryReader;
 struct Result {
     U hits=0,candidates=0,checksum=0;
     void merge(Result r){hits+=r.hits;candidates+=r.candidates;checksum+=r.checksum;}
@@ -16,6 +17,6 @@ public:
     virtual std::size_t index_bytes()const=0;
     virtual Diagnostics diagnostics(std::span<const unsigned char>, std::size_t workers)const{return {};}
 };
-std::unique_ptr<ISearchAlgorithm> make_algorithm(const Plan& p);
+std::unique_ptr<ISearchAlgorithm> make_algorithm(const Plan& p, RegistryReader& registry);
 Result execute(const ISearchAlgorithm& algo,std::span<const unsigned char> data,std::size_t workers);
 }

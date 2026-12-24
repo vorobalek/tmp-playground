@@ -1,4 +1,4 @@
-name: scanner cursor parallelism benchmark
+name: scanner native autotuning benchmark
 on:
   push:
     paths:
@@ -7,6 +7,8 @@ on:
       - 'fixture.py'
       - 'run.py'
       - 'test.py'
+      - 'test_tuning.py'
+      - 'benchmark_autotune.py'
       - '.github/workflows/benchmark.yml'
   workflow_dispatch:
 permissions:
@@ -29,11 +31,13 @@ jobs:
           cat /sys/devices/system/cpu/cpu0/cache/index*/size
       - name: Sanitized correctness tests
         if: matrix.size == 10000
-        run: python3 test.py --sanitize
+        run: |
+          python3 test.py --sanitize
+          python3 test_tuning.py --sanitized
       - name: Benchmark synthetic inputs
         shell: bash
         run: |
-          python3 run.py --sizes ${{ matrix.size }} --mib 128 --repeats 3 --warmup 1 --workers 1 2 4 --profiles wm8 wm2 wm-bloom --cursors 1 2 4 8 16 --output results.json
+          python3 benchmark_autotune.py --size ${{ matrix.size }} --mib 128 --workers 4 --tune-mib 16 --tune-trials 20 --tune-repeats 3 --output results.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -24,7 +24,7 @@ protected:
         return r;
     }
 public:
-    explicit RabinKarpAlgorithm(const Plan& p):idx_(p),w_(p.anchor),base_(p.opts.base),layout_(p.opts.index_layout=="bitmap"?2:p.opts.index_layout=="packed"?1:0){for(std::size_t j=1;j<w_;j++)power_*=base_;}
+    explicit RabinKarpAlgorithm(const Plan& p, RegistryReader& registry):idx_(p,registry),w_(p.anchor),base_(p.opts.base),layout_(p.opts.index_layout=="bitmap"?2:p.opts.index_layout=="packed"?1:0){for(std::size_t j=1;j<w_;j++)power_*=base_;}
     Result search(std::span<const unsigned char> data,std::size_t begin,std::size_t end)const override{
         if(layout_==2)return scan<2,0>(data,begin,end,nullptr);
         return layout_==1?scan<1,0>(data,begin,end,nullptr):scan<0,0>(data,begin,end,nullptr);
@@ -34,7 +34,7 @@ public:
 class FilteredRabinKarpAlgorithm final : public RabinKarpAlgorithm {
     BitFilter filter_;
 public:
-    explicit FilteredRabinKarpAlgorithm(const Plan& p):RabinKarpAlgorithm(p),filter_(p,idx_){}
+    explicit FilteredRabinKarpAlgorithm(const Plan& p, RegistryReader& registry):RabinKarpAlgorithm(p,registry),filter_(p,idx_){}
     Result search(std::span<const unsigned char> data,std::size_t begin,std::size_t end)const override{
         if(layout_==2)return filter_.single()?scan<2,1>(data,begin,end,&filter_):scan<2,2>(data,begin,end,&filter_);
         if(layout_==1)return filter_.single()?scan<1,1>(data,begin,end,&filter_):scan<1,2>(data,begin,end,&filter_);

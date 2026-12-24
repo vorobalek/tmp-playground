@@ -131,7 +131,8 @@ class WuManberAlgorithm final : public ISearchAlgorithm {
     }
 
 public:
-    explicit WuManberAlgorithm(const Plan& p);
+    explicit WuManberAlgorithm(const Plan& p, RegistryReader& registry);
+    void set_cursors(std::size_t n) { if(n<1||n>MaxCursorsPerThread)throw std::runtime_error("invalid cursor count"); cursors_=n; }
     Result search(std::span<const unsigned char> data, std::size_t a, std::size_t b) const override;
     std::size_t index_bytes() const override { return index_.bytes() + shifts_.bytes(); }
     Diagnostics diagnostics(std::span<const unsigned char> data, std::size_t workers) const override;

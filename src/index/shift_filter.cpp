@@ -3,12 +3,12 @@
 
 namespace scan {
 
-ShiftFilter::ShiftFilter(const Plan& plan)
+ShiftFilter::ShiftFilter(const Plan& plan, RegistryReader& registry)
     : storage_(plan.wm_bytes()), mask_(plan.wm_slots - 1),
       bits_(static_cast<unsigned>(plan.wm_bits)),
       probes_(static_cast<unsigned>(plan.opts.wm_probes)),
       maximum_(static_cast<unsigned>(plan.anchor - plan.wm_q + 1)) {
-    read_exact(storage_.data(), storage_.size());
+    registry.read_exact(storage_.data(), storage_.size());
     const unsigned levels = (1u << bits_) - 1;
     for (unsigned i = 0; i <= levels; ++i) {
         if (maximum_ <= levels) decode_[i] = std::min(i, maximum_);

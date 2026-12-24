@@ -5,6 +5,7 @@
 #include <bit>
 
 namespace scan {
+class RegistryReader;
 
 // Immutable min-shift buckets: exact when enough bits, rounded DOWN otherwise.
 // Taking the maximum over independently populated buckets stays conservative.
@@ -21,7 +22,7 @@ class ShiftFilter {
     }
 
 public:
-    explicit ShiftFilter(const Plan& plan);
+    explicit ShiftFilter(const Plan& plan, RegistryReader& registry);
     std::size_t bytes() const { return storage_.size(); }
     unsigned bits() const { return bits_; }
     unsigned probes() const { return probes_; }

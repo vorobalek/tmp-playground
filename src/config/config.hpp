@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <string>
 #include <vector>
+#include <unordered_set>
 
 namespace scan {
 using U = std::uint64_t;
@@ -25,7 +26,10 @@ struct Options {
     std::size_t cache_l2=0,cache_l3=0,l2_percent=75,l3_percent=65,mem_limit_mib=2048;
     double target_load=0,l2_load=.10,l3_load=.20,tight_load=.25,spill_load=.40,wm_load=.40,filter_table_load=.40,wm_table_load=.40;
     int repeats=1,warmup=0;
-    bool diagnostics=false;
+    bool diagnostics=false, calibrate=false, cursor_auto=false;
+    std::size_t tune_mib=16, tune_trials=20, tune_repeats=3, tune_tolerance_percent=3;
+    std::unordered_set<std::string> specified;
+    bool fixed(const std::string& key) const { return specified.contains(key); }
     static Options parse(int argc,char**argv);
     static std::string usage();
 };

@@ -8,6 +8,8 @@ add_executable(scanner
     src/platform/cpu.cpp
     src/core/executor.cpp
     src/core/factory.cpp
+    src/tuning/tuner.cpp
+    src/tuning/synthetic.cpp
     src/index/fingerprint_index.cpp
     src/index/blocked_bloom.cpp
     src/index/shift_filter.cpp

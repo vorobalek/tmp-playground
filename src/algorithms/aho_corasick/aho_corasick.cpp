@@ -77,12 +77,12 @@ public:
     std::size_t index_bytes()const override{return sizeof(map_)+nodes_.size()*sizeof(Node)+(table_.size()+head_.size()+next_.size()+len_.size())*4;}
 };
 }
-std::unique_ptr<ISearchAlgorithm> make_ac(const Plan& p){
-    magic("ACS2");if(read_u(4)!=p.opts.count)throw std::runtime_error("AC count mismatch");
+std::unique_ptr<ISearchAlgorithm> make_ac(const Plan& p, RegistryReader& registry){
+    registry.magic("ACS2");if(registry.read_u(4)!=p.opts.count)throw std::runtime_error("AC count mismatch");
     std::vector<std::string> patterns;patterns.reserve(p.opts.count);std::array<bool,256> used{};std::size_t pattern_bytes=0;
-    for(std::size_t i=0;i<p.opts.count;i++){auto n=read_u(4);if(!n||n>p.opts.max_secret)throw std::runtime_error("invalid AC pattern length");
+    for(std::size_t i=0;i<p.opts.count;i++){auto n=registry.read_u(4);if(!n||n>p.opts.max_secret)throw std::runtime_error("invalid AC pattern length");
         if((pattern_bytes+=n)>p.opts.mem_limit_mib*1024*1024)throw std::runtime_error("patterns exceed memory limit");
-        std::string pat(n,'\0');read_exact(pat.data(),n);for(unsigned char b:pat)used[b]=true;patterns.push_back(std::move(pat));}
+        std::string pat(n,'\0');registry.read_exact(pat.data(),n);for(unsigned char b:pat)used[b]=true;patterns.push_back(std::move(pat));}
     int alphabet=0;std::array<int,256> map{};for(int i=0;i<256;i++)if(used[i])map[i]=alphabet++;
     for(int i=0;i<256;i++)if(!used[i])map[i]=alphabet;
     if(alphabet<=64)return std::make_unique<AhoCorasickAlgorithm<1>>(p,patterns,map,alphabet);

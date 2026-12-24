@@ -18,7 +18,7 @@ class FingerprintIndex {
     unsigned id_bits_=0,tag_bits_=0;
     std::size_t mask_=0;
 public:
-    explicit FingerprintIndex(const Plan& p);
+    explicit FingerprintIndex(const Plan& p, RegistryReader& registry);
     ~FingerprintIndex(){if(!key_.empty())OPENSSL_cleanse(key_.data(),key_.size());}
     FingerprintIndex(const FingerprintIndex&)=delete;
     FingerprintIndex& operator=(const FingerprintIndex&)=delete;

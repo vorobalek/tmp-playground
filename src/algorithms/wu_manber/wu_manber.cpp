@@ -2,8 +2,8 @@
 
 namespace scan {
 
-WuManberAlgorithm::WuManberAlgorithm(const Plan& p)
-    : index_(p), shifts_(p), width_(p.anchor), block_width_(p.wm_q), cursors_(p.opts.cursors_per_thread),
+WuManberAlgorithm::WuManberAlgorithm(const Plan& p, RegistryReader& registry)
+    : index_(p,registry), shifts_(p,registry), width_(p.anchor), block_width_(p.wm_q), cursors_(p.opts.cursors_per_thread),
       base_(p.opts.base), layout_(p.opts.index_layout == "bitmap" ? 2 : p.opts.index_layout == "packed" ? 1 : 0) {}
 
 Result WuManberAlgorithm::search(std::span<const unsigned char> data, std::size_t a, std::size_t b) const {

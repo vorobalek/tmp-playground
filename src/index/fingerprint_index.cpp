@@ -2,20 +2,20 @@
 #include "io/registry.hpp"
 #include <limits>
 namespace scan {
-FingerprintIndex::FingerprintIndex(const Plan& p){
-    magic("RKS3");
-    if(read_u(4)!=p.opts.count||read_u(4)!=p.anchor||read_u(8)!=p.opts.base||read_u(4)!=p.wm_q||read_u(8)!=p.wm_slots||read_u(4)!=p.wm_bits||read_u(4)!=(p.wm_slots?p.opts.wm_probes:0))
+FingerprintIndex::FingerprintIndex(const Plan& p, RegistryReader& registry){
+    registry.magic("RKS3");
+    if(registry.read_u(4)!=p.opts.count||registry.read_u(4)!=p.anchor||registry.read_u(8)!=p.opts.base||registry.read_u(4)!=p.wm_q||registry.read_u(8)!=p.wm_slots||registry.read_u(4)!=p.wm_bits||registry.read_u(4)!=(p.wm_slots?p.opts.wm_probes:0))
         throw std::runtime_error("registry dimensions don't match plan");
-    auto keylen=read_u(4);if(keylen<16||keylen>1024)throw std::runtime_error("HMAC key length");
-    key_.resize(keylen);read_exact(key_.data(),keylen);
+    auto keylen=registry.read_u(4);if(keylen<16||keylen>1024)throw std::runtime_error("HMAC key length");
+    key_.resize(keylen);registry.read_exact(key_.data(),keylen);
     records_.reserve(p.opts.count);next_.resize(p.opts.count);
     mask_=p.slots-1;id_bits_=unsigned(p.id_bits);tag_bits_=32-id_bits_;id_mask_=(U(1)<<id_bits_)-1;
     bool packed=p.opts.index_layout!="flat";
     if(packed)slots_.resize(p.slots);else{keys_.resize(p.slots);heads_.assign(p.slots,-1);}
     for(std::size_t i=0;i<p.opts.count;i++){
-        Record r;r.anchor=read_u(8);r.len=std::uint32_t(read_u(4));
+        Record r;r.anchor=registry.read_u(8);r.len=std::uint32_t(registry.read_u(4));
         if(r.len<p.anchor||r.len>p.opts.max_secret)throw std::runtime_error("invalid length in registry");
-        read_exact(r.mac.data(),r.mac.size());records_.push_back(r);
+        registry.read_exact(r.mac.data(),r.mac.size());records_.push_back(r);
         U m=mix(r.anchor);std::size_t k=m&mask_;
         if(packed){
             auto tag=std::uint32_t(m>>(64-tag_bits_)),slot=slots_[k];

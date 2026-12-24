@@ -1,4 +1,6 @@
 #include "core/algorithm.hpp"
+#include "io/registry.hpp"
+#include "tuning/tuner.hpp"
 #include <chrono>
 #include <fstream>
 #include <iomanip>
@@ -21,15 +23,16 @@ std::vector<unsigned char> file(const std::string& name){
 int main(int argc,char**argv){
     try{
         auto opts=Options::parse(argc,argv);if(opts.help){std::cout<<Options::usage();return 0;}
-        auto host=Host::discover();auto p=Plan::resolve(opts,host);
+        auto host=Host::discover();if(opts.calibrate){calibrate(opts,host,std::cout);return 0;}auto p=Plan::resolve(opts,host);
         if(opts.plan){std::cout<<p.json()<<"\n";return 0;}
         if(opts.affinity)host.apply(p.cpus);
 #ifdef _WIN32
         _setmode(_fileno(stdin),_O_BINARY);
 #endif
         auto data=file(opts.input);auto t=std::chrono::steady_clock::now();
-        auto algo=make_algorithm(p);
+        RegistryReader reader(std::cin);auto algo=make_algorithm(p,reader);
         auto build=std::chrono::duration<double>(std::chrono::steady_clock::now()-t).count();
+        if(opts.cursor_auto)tune_cursors(*algo,p,data,std::cerr);
         std::cout<<"plan "<<p.json()<<"\n"<<std::setprecision(12)<<"index "<<build<<" "<<algo->index_bytes()<<"\n"<<std::flush;
         for(int i=-opts.warmup;i<opts.repeats;i++){
             auto a=std::chrono::steady_clock::now();auto r=execute(*algo,data,p.cpus.size());

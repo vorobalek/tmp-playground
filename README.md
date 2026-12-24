@@ -23,6 +23,7 @@ src/
   index/                # fingerprint table, Bloom filter, packed shift filter
   io/                   # binary registry parsing
   platform/             # guest CPU/cache detection and affinity
+  tuning/               # native measured cursor and synthetic geometry calibration
 ```
 
 The immutable index is shared across worker threads. Input shards own starting
@@ -60,7 +61,9 @@ can construct the registry, including the appropriate minimum secret length.
 | Option | Meaning |
 |---|---|
 | `--algorithm rk\|rk-filter\|wm\|ac` | Search implementation |
-| `--cursors-per-thread N` | 1..32 independent search cursors per WM worker; default 1; non-WM currently supports only 1 |
+| `--cursors-per-thread auto\|N` | 1..32 independent search cursors per WM worker; default 1; auto tests a bounded initial input sample; non-WM currently supports only 1 |
+| `--calibrate` | Native synthetic WM calibration; requires count and catalog minimum length, emits reusable JSON args |
+| `--tune-mib N`, `--tune-trials N`, `--tune-repeats N`, `--tune-tolerance-percent N` | Calibration sample MiB (16), distinct geometry trial limit (20), repetitions (3), speed tolerance (3%) |
 | `--hyperthreading on\|off` | Logical CPUs or one logical CPU per visible physical core |
 | `--core-limit N` | Maximum worker count; 0 = all in that CPU set |
 | `--no-affinity` | Do not restrict process affinity |
@@ -137,6 +140,50 @@ build/scanner --plan --algorithm wm --secret-count 1000000 --hyperthreading on -
 python3 run.py --sizes 10000 100000 --profiles wm8 wm2 wm-bloom --workers 1 2 4 --cursors 1 2 4 8 16
 ```
 
+### Native autotuning
+
+Two distinct modes are available. With an already-built real registry,
+`--cursors-per-thread auto` measures 1/2/4/8/16/32 independent cursors on a
+bounded prefix of the input (default 16 MiB). This reuses the immutable index,
+checks results against the same reference traversal, and executes the final
+full scan with the selected cursor count. Calibration time is excluded from
+the reported scan timing. The `--plan` response reports the auto flag with
+an initial cursor count of 1; the execution response reports the chosen count.
+Empty input or input shorter than the anchor retains one cursor.
+
+```bash
+build/scanner --calibrate --secret-count 100000 --min-secret-bytes 32 --hyperthreading on --core-limit 4
+```
+
+Full calibration runs entirely in C++ on a deterministic synthetic catalog of
+the requested count and a synthetic corpus. It does not read real secrets,
+registries, or repository files. The planner empirically sweeps cursor counts,
+anchor size, q-gram width, shift bits, cache budget, index layout, confirmation
+table load and probe count with a bounded coordinate search. It respects any
+explicit numerical or layout overrides; infeasible candidate geometries are
+skipped. Among measured candidates within the speed tolerance it favors the
+smaller index and then fewer cursors. A final cursor sweep is performed on the
+selected geometry. This is empirical configuration tuning, not a heuristic
+used to reject candidate secrets.
+
+The JSON contains `plan`, reusable `args`, all trial measurements, and
+selected speed. Send those args to `--plan` and regenerate the **actual**
+fingerprint registry in the trusted catalog producer, then use them for the
+scan. The engine cannot rebuild a different anchor or shift configuration
+from a fixed fingerprint-only registry. No key, raw token or fingerprint is
+written to calibration output. Only metadata may be stored for future runs
+on the same host/count/length/worker class. Calibration builds one temporary
+index at a time; it also uses synthetic HMAC records, input and a temporary
+registry in memory. The index-memory-limit is not a total process RSS limit.
+
+`benchmark_autotune.py` measures the selected configuration on a separate
+Python-generated 128 MiB corpus, comparing the baseline, preceding manually
+selected cursor profile, runtime cursor-only auto and full native calibration.
+Because secret distributions, actual code, CPU sharing and VM scheduling
+differ, the selected profile is not guaranteed to be fastest on all inputs;
+explicit overrides remain available. Calibration is not free, so amortize
+full geometry tuning across repository scans when host/count/length are stable.
+
 `primary_hot_bytes` estimates the frequently probed bitmap, Bloom or shift table;
 `hot_bytes` includes its confirmation hash table and `index_bytes` measures
 logical index storage including records. AC hot bytes are unknown (dependent on
@@ -177,5 +224,5 @@ decoy), verifies count and position checksum every pass, and reports median
 MiB/s, min/max, construction time, index bytes, CPU set and resolved parameters.
 Results JSON, including shift diagnostics and peak RSS on Linux, is uploaded per CI job; synthetic files/registries are not uploaded.
 Times include worker creation/join, exclude reading input and building the index.
-CI now sweeps 1/2/4/8/16 cursors per worker on WM 8-bit, 2-bit, and 1-bit indexes, on a single CPU, the two visible physical cores, and four logical CPUs if available. The previous algorithm and shift-filter comparisons are preserved under results/gha-cache-aware/ and results/gha-shift-filters/.
+CI now validates native calibration and its holdout performance on 10k, 100k and 1M secret catalogs. Earlier algorithm, shift-filter and cursor results remain under results/.
 `test.py --sanitize` runs ASan/UBSan correctness cases in CI.

@@ -6,6 +6,7 @@
 
 namespace scan {
 using U = std::uint64_t;
+inline constexpr std::size_t MaxCursorsPerThread = 32;
 struct Host {
     std::vector<int> cores, logical;
     std::size_t l2=0,l3=0;
@@ -20,6 +21,7 @@ struct Options {
     U base=131;
     std::size_t slots=0,id_bits=0,filter_bits=16,filter_probes=1,filter_words=0;
     std::size_t wm_block=5,wm_slots=0,wm_bits=8,wm_probes=1,ac_depth=2;
+    std::size_t cursors_per_thread=1;
     std::size_t cache_l2=0,cache_l3=0,l2_percent=75,l3_percent=65,mem_limit_mib=2048;
     double target_load=0,l2_load=.10,l3_load=.20,tight_load=.25,spill_load=.40,wm_load=.40,filter_table_load=.40,wm_table_load=.40;
     int repeats=1,warmup=0;

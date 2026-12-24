@@ -69,6 +69,7 @@ def main():
     p.add_argument('--repeats',type=int,default=3)
     p.add_argument('--warmup',type=int,default=1)
     p.add_argument('--workers',nargs='+',type=int)
+    p.add_argument('--cursors',nargs='+',type=int,help='Sweep Wu–Manber cursors per worker; omit for native defaults')
     p.add_argument('--hyperthreading',choices=['on','off'])
     p.add_argument('--core-limit',type=int,default=0)
     p.add_argument('--profiles',nargs='+',choices=list(PROFILES),default=list(PROFILES))
@@ -77,6 +78,8 @@ def main():
     p.add_argument('--blocks',type=int,default=1)
     p.add_argument('--engine-args',nargs=argparse.REMAINDER,default=[])
     a=p.parse_args()
+    if a.cursors and (min(a.cursors)<1 or max(a.cursors)>32):raise ValueError('cursor count must be 1..32')
+    if a.cursors and '--cursors-per-thread' in a.engine_args:raise ValueError('choose either --cursors or --engine-args cursor override')
     if min(a.sizes)<10000 or a.mib<1 or a.repeats<1 or a.warmup<0 or a.blocks<1:raise ValueError('invalid dimensions')
     exe=EXE if a.skip_build else compile_engine()
     result={'platform':platform.platform(),'compiler':subprocess.check_output(['g++','--version'],text=True).splitlines()[0],'results':[],'errors':[],'fixtures':[]}
@@ -102,11 +105,14 @@ def main():
         jobs=[];blobs={}
         for cpu_args in configs.values():
             for profile in a.profiles:
-                args=cpu_args+PROFILES[profile]+a.engine_args
-                plan=get_plan(exe,args)
-                key=(plan['algorithm']=='ac',plan['anchor_bytes'],plan['base'],plan['wm_block_bytes'],plan['wm_slots'],plan['wm_shift_bits'],plan['wm_probes'])
-                if key not in blobs:blobs[key]=registry(patterns,plan)
-                jobs.append((profile,args,key))
+                counts=a.cursors if a.cursors and PROFILES[profile][1]=='wm' else [None]
+                for cursors in counts:
+                    args=cpu_args+PROFILES[profile]+a.engine_args
+                    if cursors is not None:args+=['--cursors-per-thread',str(cursors)]
+                    plan=get_plan(exe,args)
+                    key=(plan['algorithm']=='ac',plan['anchor_bytes'],plan['base'],plan['wm_block_bytes'],plan['wm_slots'],plan['wm_shift_bits'],plan['wm_probes'])
+                    if key not in blobs:blobs[key]=registry(patterns,plan)
+                    jobs.append((profile,args,key))
         for b in range(a.blocks):
             rng.shuffle(jobs)
             for profile,args,key in jobs:
@@ -118,7 +124,7 @@ def main():
                     throughput=a.mib/statistics.median(samples)
                     rec={'profile':profile,'block':b,'plan':plan,'build_seconds':build,'index_bytes':size,'median_mib_s':throughput,'samples':rows,'diagnostics':diag}
                     result['results'].append(rec)
-                    print(f"BENCH count={count} profile={profile} workers={plan['workers']} cpus={plan['cpus']} slots={plan['slots']} wm_slots={plan['wm_slots']} index_bytes={size} hot_bytes={plan['hot_bytes']} primary_hot_bytes={plan['primary_hot_bytes']} median_mib_s={throughput:.2f} min={a.mib/max(samples):.2f} max={a.mib/min(samples):.2f} build_ms={build*1000:.3f} hits={expected['hits']} wm_bits={plan['wm_shift_bits']} wm_probes={plan['wm_probes']} mean_shift={diag.get('mean_shift')} zero_fraction={diag.get('zero_fraction')} peak_rss_kib={diag.get('peak_rss_kib')}",flush=True)
+                    print(f"BENCH count={count} profile={profile} workers={plan['workers']} cursors={plan['cursors_per_thread']} cpus={plan['cpus']} slots={plan['slots']} wm_slots={plan['wm_slots']} index_bytes={size} hot_bytes={plan['hot_bytes']} primary_hot_bytes={plan['primary_hot_bytes']} median_mib_s={throughput:.2f} min={a.mib/max(samples):.2f} max={a.mib/min(samples):.2f} build_ms={build*1000:.3f} hits={expected['hits']} wm_bits={plan['wm_shift_bits']} wm_probes={plan['wm_probes']} mean_shift={diag.get('mean_shift')} zero_fraction={diag.get('zero_fraction')} peak_rss_kib={diag.get('peak_rss_kib')}",flush=True)
                 except Exception as e:
                     result['errors'].append({'profile':profile,'args':args,'error':str(e)});print('ERROR',profile,e,file=sys.stderr,flush=True)
                 a.output.parent.mkdir(exist_ok=True,parents=True);a.output.write_text(json.dumps(result,indent=2)+'\n')

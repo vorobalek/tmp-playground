@@ -1,4 +1,4 @@
-name: scanner shift filter benchmark
+name: scanner cursor parallelism benchmark
 on:
   push:
     paths:
@@ -33,7 +33,7 @@ jobs:
       - name: Benchmark synthetic inputs
         shell: bash
         run: |
-          python3 run.py --sizes ${{ matrix.size }} --mib 128 --repeats 3 --warmup 1 --workers 1 4 --profiles wm8 wm4 wm4-small wm2 wm2-2 wm-bloom wm-bloom-2 --output results.json
+          python3 run.py --sizes ${{ matrix.size }} --mib 128 --repeats 3 --warmup 1 --workers 1 2 4 --profiles wm8 wm2 wm-bloom --cursors 1 2 4 8 16 --output results.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

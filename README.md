@@ -60,6 +60,7 @@ can construct the registry, including the appropriate minimum secret length.
 | Option | Meaning |
 |---|---|
 | `--algorithm rk\|rk-filter\|wm\|ac` | Search implementation |
+| `--cursors-per-thread N` | 1..32 independent search cursors per WM worker; default 1; non-WM currently supports only 1 |
 | `--hyperthreading on\|off` | Logical CPUs or one logical CPU per visible physical core |
 | `--core-limit N` | Maximum worker count; 0 = all in that CPU set |
 | `--no-affinity` | Do not restrict process affinity |
@@ -115,6 +116,27 @@ An independent diagnostic traversal counts shift operations and zero shifts;
 it is excluded from timed scans. On Linux the peak RSS includes input, index
 construction, allocator overhead and other process memory.
 
+### Interleaved cursors (Wu–Manber)
+
+`--cursors-per-thread 1..32` splits each CPU worker's owned input range
+into disjoint subranges. A cursor owns match starting offsets; it can read
+past its own range to confirm a match. A worker stages hashes for each active
+cursor, issues their independent shift-table reads, then advances or confirms
+the matching anchors. Completed cursors are compacted; a single remaining
+cursor uses the original serial search loop. No additional threads are
+created, and every cursor shares the same immutable indexes. Temporary
+cursor state occupies bounded stack space rather than duplicating the index.
+
+The `--diagnostics` traversal sequentially replays the same worker/cursor
+partitions and records steps, zero shifts, and total eligible positions after
+timing. Cursor bandwidth improvements are not inferred from cache counters;
+measure with `perf` on supported hardware for actual miss/latency counters.
+
+```bash
+build/scanner --plan --algorithm wm --secret-count 1000000 --hyperthreading on --core-limit 4 --cursors-per-thread 8
+python3 run.py --sizes 10000 100000 --profiles wm8 wm2 wm-bloom --workers 1 2 4 --cursors 1 2 4 8 16
+```
+
 `primary_hot_bytes` estimates the frequently probed bitmap, Bloom or shift table;
 `hot_bytes` includes its confirmation hash table and `index_bytes` measures
 logical index storage including records. AC hot bytes are unknown (dependent on
@@ -155,5 +177,5 @@ decoy), verifies count and position checksum every pass, and reports median
 MiB/s, min/max, construction time, index bytes, CPU set and resolved parameters.
 Results JSON, including shift diagnostics and peak RSS on Linux, is uploaded per CI job; synthetic files/registries are not uploaded.
 Times include worker creation/join, exclude reading input and building the index.
-CI now focuses on WM 8/4/2/1-bit shift filters and 1/2-probe profiles with 1 and all 4 logical CPU workers. The prior full algorithm comparison is preserved under results/gha-cache-aware/.
+CI now sweeps 1/2/4/8/16 cursors per worker on WM 8-bit, 2-bit, and 1-bit indexes, on a single CPU, the two visible physical cores, and four logical CPUs if available. The previous algorithm and shift-filter comparisons are preserved under results/gha-cache-aware/ and results/gha-shift-filters/.
 `test.py --sanitize` runs ASan/UBSan correctness cases in CI.

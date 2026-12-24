@@ -37,7 +37,7 @@ int main(int argc,char**argv){
             std::cout<<(i<0?"warmup":"sample")<<" "<<seconds<<" "<<r.candidates<<" "<<r.hits<<" "<<r.checksum<<"\n";
         }
         if(opts.diagnostics){
-            auto d=algo->diagnostics(data);
+            auto d=algo->diagnostics(data,p.cpus.size());
             std::cout<<"diagnostic "<<d.steps<<" "<<d.zero_steps<<" "<<d.positions<<"\n";
 #ifndef _WIN32
             rusage u{};if(getrusage(RUSAGE_SELF,&u)==0)std::cout<<"peak_rss_kib "<<u.ru_maxrss<<"\n";

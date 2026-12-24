@@ -22,7 +22,7 @@ std::string Options::usage(){return R"(scanner --algorithm rk|rk-filter|wm|ac --
   --l2-load F --l3-load F --tight-load F --spill-load F
   --filter-bits-per-entry N --filter-probes N --filter-words auto|N
   --wm-block-bytes N --wm-slots auto|N --wm-shift-bits auto|1|2|4|8 --wm-probes N
-  --wm-load F --wm-table-load F
+  --wm-load F --wm-table-load F --cursors-per-thread N (WM, 1..32)
   --filter-table-load F
   --ac-layout compact|dense --ac-dense-depth N --index-memory-limit-mib N
   --repeats N --warmup N --diagnostics --help
@@ -47,7 +47,7 @@ Options Options::parse(int argc,char**argv){
         NUM("--secret-count",count);NUM("--core-limit",core_limit);NUM("--anchor-bytes",anchor);NUM("--min-secret-bytes",shortest);
         NUM("--max-secret-bytes",max_secret);NUM("--base",base);NUM("--slots",slots);NUM("--id-bits",id_bits);
         NUM("--filter-bits-per-entry",filter_bits);NUM("--filter-probes",filter_probes);NUM("--filter-words",filter_words);
-        NUM("--wm-block-bytes",wm_block);NUM("--wm-slots",wm_slots);NUM("--wm-shift-bits",wm_bits);NUM("--wm-probes",wm_probes);NUM("--ac-dense-depth",ac_depth);
+        NUM("--wm-block-bytes",wm_block);NUM("--wm-slots",wm_slots);NUM("--wm-shift-bits",wm_bits);NUM("--wm-probes",wm_probes);NUM("--cursors-per-thread",cursors_per_thread);NUM("--ac-dense-depth",ac_depth);
         NUM("--cache-l2-bytes",cache_l2);NUM("--cache-l3-bytes",cache_l3);NUM("--l2-budget-percent",l2_percent);NUM("--l3-budget-percent",l3_percent);
         NUM("--index-memory-limit-mib",mem_limit_mib);
         FLOAT("--target-load",target_load);FLOAT("--l2-load",l2_load);FLOAT("--l3-load",l3_load);FLOAT("--tight-load",tight_load);FLOAT("--spill-load",spill_load);FLOAT("--wm-load",wm_load);FLOAT("--filter-table-load",filter_table_load);FLOAT("--wm-table-load",wm_table_load);
@@ -58,6 +58,8 @@ Options Options::parse(int argc,char**argv){
     }
     if(o.help)return o;
     if(o.algorithm!="rk"&&o.algorithm!="rk-filter"&&o.algorithm!="wm"&&o.algorithm!="ac")throw std::runtime_error("unknown algorithm");
+    if(o.cursors_per_thread<1||o.cursors_per_thread>MaxCursorsPerThread)throw std::runtime_error("cursors-per-thread must be 1..32");
+    if(o.algorithm!="wm"&&o.cursors_per_thread!=1)throw std::runtime_error("multiple cursors are currently supported only by Wu-Manber");
     if(o.index_layout!="packed"&&o.index_layout!="flat"&&o.index_layout!="bitmap")throw std::runtime_error("index-layout must be packed/bitmap/flat");
     if(o.ac_layout!="compact"&&o.ac_layout!="dense")throw std::runtime_error("ac-layout must be compact/dense");
     if(!o.count||o.count>10000000||!o.anchor||o.anchor>255||!o.max_secret||o.max_secret>1000000||o.shortest>o.max_secret||o.anchor>o.max_secret)
@@ -119,7 +121,7 @@ Plan Plan::resolve(Options o,const Host& host){
 std::string Plan::json()const{
     std::size_t table=opts.index_layout=="bitmap"?((slots+63)/64)*12+opts.count*4:slots*(opts.index_layout=="packed"?4:12);
     std::ostringstream s;s<<"{\"algorithm\":\""<<opts.algorithm<<"\",\"index_layout\":\""<<opts.index_layout<<"\",\"ac_layout\":\""<<opts.ac_layout
-    <<"\",\"count\":"<<opts.count<<",\"workers\":"<<cpus.size()<<",\"hyperthreading\":\""<<(opts.ht?"on":"off")<<"\",\"affinity\":"<<(opts.affinity?"true":"false")<<",\"topology_known\":"<<(topology_known?"true":"false")<<",\"cache_detected\":"<<(cache_detected?"true":"false")
+    <<"\",\"count\":"<<opts.count<<",\"workers\":"<<cpus.size()<<",\"cursors_per_thread\":"<<opts.cursors_per_thread<<",\"hyperthreading\":\""<<(opts.ht?"on":"off")<<"\",\"affinity\":"<<(opts.affinity?"true":"false")<<",\"topology_known\":"<<(topology_known?"true":"false")<<",\"cache_detected\":"<<(cache_detected?"true":"false")
     <<",\"hot_bytes\":"<<(opts.algorithm=="ac"?"null":std::to_string(table+filter_words*8+wm_bytes()))<<",\"table_bytes\":"<<(opts.algorithm=="ac"?"null":std::to_string(table))<<",\"primary_hot_bytes\":"<<(opts.algorithm=="ac"?"null":std::to_string(wm_slots?wm_bytes():filter_words?filter_words*8:opts.index_layout=="bitmap"?((slots+63)/64)*8:table))<<",\"l2_bytes\":"<<l2<<",\"l3_bytes\":"<<l3<<",\"anchor_bytes\":"<<anchor<<",\"base\":"<<opts.base<<",\"slots\":"<<slots<<",\"id_bits\":"<<id_bits<<",\"filter_words\":"<<filter_words<<",\"filter_probes\":"<<opts.filter_probes<<",\"wm_block_bytes\":"<<wm_q<<",\"wm_shift_bits\":"<<wm_bits<<",\"wm_probes\":"<<(wm_slots?opts.wm_probes:0)<<",\"wm_bytes\":"<<wm_bytes()<<",\"wm_slots\":"<<wm_slots<<",\"cpus\":[";
     for(std::size_t i=0;i<cpus.size();i++){if(i)s<<",";s<<cpus[i];}s<<"]}";return s.str();
 }

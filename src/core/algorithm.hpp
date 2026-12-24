@@ -14,7 +14,7 @@ public:
     virtual ~ISearchAlgorithm()=default;
     virtual Result search(std::span<const unsigned char> data,std::size_t begin,std::size_t end)const=0;
     virtual std::size_t index_bytes()const=0;
-    virtual Diagnostics diagnostics(std::span<const unsigned char>)const{return {};}
+    virtual Diagnostics diagnostics(std::span<const unsigned char>, std::size_t workers)const{return {};}
 };
 std::unique_ptr<ISearchAlgorithm> make_algorithm(const Plan& p);
 Result execute(const ISearchAlgorithm& algo,std::span<const unsigned char> data,std::size_t workers);

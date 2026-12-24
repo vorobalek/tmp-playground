@@ -1,0 +1,32 @@
+name: Throughput
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Toolchains
+        run: |
+          g++ --version
+          rustc --version
+          dotnet --version
+          lscpu
+          test -f /usr/include/openssl/hmac.h || (sudo apt-get update -qq && sudo apt-get install -y libssl-dev)
+      - name: Same runner and same corpus
+        run: python3 run.py --mib 128 --repeats 3 --warmup 1 --dotnet-tfm net8.0
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: throughput-results
+          path: results.json
+          if-no-files-found: warn

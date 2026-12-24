@@ -1,4 +1,4 @@
-name: scanner benchmark
+name: scanner shift filter benchmark
 on:
   push:
     paths:
@@ -33,11 +33,7 @@ jobs:
       - name: Benchmark synthetic inputs
         shell: bash
         run: |
-          if [[ ${{ matrix.size }} == 1000000 ]]; then
-            python3 run.py --sizes ${{ matrix.size }} --mib 128 --repeats 3 --warmup 1 --profiles rk-auto rk-bitmap rk-compact rkf-auto rkf-bitmap wm-auto wm-bitmap ac-compact --output results.json
-          else
-            python3 run.py --sizes ${{ matrix.size }} --mib 128 --repeats 3 --warmup 1 --profiles rk-auto rk-bitmap rk-compact rkf-auto rkf-2 rkf-bitmap wm-auto wm-q4 wm-q6 wm-bitmap ac-compact ac-dense --output results.json
-          fi
+          python3 run.py --sizes ${{ matrix.size }} --mib 128 --repeats 3 --warmup 1 --workers 1 4 --profiles wm8 wm4 wm4-small wm2 wm2-2 wm-bloom wm-bloom-2 --output results.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

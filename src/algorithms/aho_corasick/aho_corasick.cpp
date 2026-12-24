@@ -1,5 +1,5 @@
-#include "ac.hpp"
-#include "io.hpp"
+#include "algorithms/aho_corasick/aho_corasick.hpp"
+#include "io/registry.hpp"
 #include <algorithm>
 #include <array>
 #include <bit>

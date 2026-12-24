@@ -12,13 +12,18 @@ def check(exe,path,patterns,data,extra=()):
            ['--algorithm','rk-filter','--filter-probes','1'],
            ['--algorithm','wm','--wm-block-bytes','5','--wm-slots','2'],
            ['--algorithm','wm','--wm-block-bytes','8'],
+           ['--algorithm','wm','--wm-block-bytes','1','--wm-shift-bits','4'],
            ['--algorithm','ac','--ac-layout','compact'],
            ['--algorithm','ac','--ac-layout','dense'],['--algorithm','ac','--ac-dense-depth','1']]
+    for bits in (1,2,4,8):
+        for probes in (1,2,4):
+            cases.append(['--algorithm','wm','--index-layout','bitmap','--wm-shift-bits',str(bits),
+                          '--wm-probes',str(probes),'--wm-slots','16'])
     for mode in cases:
         for workers in [1,4]:
             args=common+mode+['--core-limit',str(workers)]+list(extra)
             plan=get_plan(exe,args);blob=registry(patterns,plan)
-            ret,_,_,rows=execute(exe,args+['--input',str(path)],blob)
+            ret,_,_,rows,_=execute(exe,args+['--input',str(path)],blob)
             assert ret['workers']>=1 and len(rows)==1
             assert all(rows[0][k]==expected[k] for k in expected),(mode,workers,rows[0],expected)
     return len(cases)*2

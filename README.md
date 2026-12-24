@@ -11,19 +11,24 @@ are preserved, not reinterpreted as measurements of this revision.
 
 ## Architecture
 
-- `src/algorithm.hpp`: immutable search interface, result contract, factory/dispatcher.
-- `src/config.*`, `src/cpu.cpp`: CLI, visible topology/cache detection, index policy and limits.
-- `src/executor.cpp`: divide input by starting offset; indexes are shared read-only;
-  thread-local results are reduced after joining. Search may look past a shard boundary
-  but reports matches whose starting positions belong to that shard.
-- `src/fingerprint.*`: polynomial rolling hash, packed/bitmap/flat index, exact keyed
-  confirmation, blocked Bloom filter, conservative Wu–Manber shift table.
-- `src/ac.*`: Aho–Corasick with compact bitmap/rank transitions and configurable dense
-  initial levels, or full dense DFA. Alphabet is compressed from the catalog.
-- `src/main.cpp`: native entrypoint. Runtime virtual dispatch per shard; compile-time
-  specialized inner loops, no virtual call for each byte.
-- `fixture.py`, `run.py`, `test.py`: synthetic input generation, reproducible shuffled
-  benchmark order, reference correctness tests. No benchmark logic in the engine.
+```
+src/
+  algorithms/
+    aho_corasick/       # compact trie or dense DFA
+    rabin_karp/         # rolling polynomial hash, optional Bloom prefilter
+    wu_manber/          # conservative block shifts and exact HMAC confirmation
+  cli/                  # native entrypoint
+  config/               # launch options, cache-aware planning
+  core/                 # interface, factory, parallel executor
+  index/                # fingerprint table, Bloom filter, packed shift filter
+  io/                   # binary registry parsing
+  platform/             # guest CPU/cache detection and affinity
+```
+
+The immutable index is shared across worker threads. Input shards own starting
+offsets, while every search can read past a shard boundary to complete a match.
+Runtime virtual dispatch occurs once per shard; search loops are specialized at
+compile time. Root Python scripts are synthetic fixture/benchmark/test tooling.
 
 ## Build and run
 
@@ -67,10 +72,10 @@ can construct the registry, including the appropriate minimum secret length.
 | `--l2-budget-percent N`, `--l3-budget-percent N` | Fraction of each cache budgeted to hot index |
 | `--l2-load F`, `--l3-load F`, `--tight-load F`, `--spill-load F` | Auto table occupancy targets, default 0.10/0.20/0.25/0.40 |
 | `--filter-bits-per-entry N`, `--filter-words auto\|N`, `--filter-probes N`, `--filter-table-load F` | Blocked Bloom configuration and confirmation index load |
-| `--wm-block-bytes N`, `--wm-slots auto\|N`, `--wm-load F`, `--wm-table-load F` | Shift-table configuration and confirmation index load |
+| `--wm-block-bytes N`, `--wm-slots auto\|N`, `--wm-shift-bits auto\|1\|2\|4\|8`, `--wm-probes N`, `--wm-load F`, `--wm-table-load F` | Shift-table slot count, bits per slot, hash probes, block width and confirmation index load |
 | `--ac-layout compact\|dense`, `--ac-dense-depth N` | AC layout and number of initial dense depth levels |
 | `--index-memory-limit-mib N` | Estimated index construction budget (not process RSS cap) |
-| `--repeats N`, `--warmup N` | In-memory benchmark timing |
+| `--repeats N`, `--warmup N`, `--diagnostics` | In-memory timing and separate untimed WM mean shift/zero-shift stats and Linux peak RSS |
 | `--plan` | Print resolved configuration; no file or registry access |
 
 Default cache policy uses the cache size reported by the **guest** OS, not the
@@ -84,11 +89,31 @@ full 64-bit anchor, 256-bit HMAC, collision chain) is consulted only on candidat
 
 The blocked Bloom filter is a deterministic negative test: one word access,
 with one or more bits per anchor. False positives cause exact lookup, never a
-missed anchor. Wu–Manber computes a safe shift from the minimum over all
-anchor q-grams mapped to each bucket. Hash collisions can reduce shifts but
-cannot make them unsafe. On a zero shift, calculate the anchor and verify the
-full HMAC. A poorly distributed or highly repetitive input may reduce the benefit;
-none of these strategies assumes a secret format or uses a textual heuristic.
+missed anchor.
+
+Wu–Manber computes a conservative shift from the minimum over all q-grams
+mapped to each bucket. A smaller shift can cost time but cannot skip a match.
+The new packed **shift filter** generalizes this to Bloom-style multi-probe
+filters:
+- 8 bits: original byte-per-slot shift table.
+- 4 bits: exact shifts for maximum shift <=15, otherwise round down.
+- 2 bits: four conservative shift levels (0, 1, midpoint, maximum for long anchors).
+- 1 bit: inverted Bloom membership of all anchor q-grams. A definite absence
+  permits the maximum shift; a possible presence requires checking the anchor.
+- Multiple probes: insert each q-gram's quantized shift as a minimum into every
+  corresponding bucket. Lookup uses the **maximum of those minima**. Every
+  bucket associated with a real q-gram holds a shift no larger than that q-gram's
+  true shift, so taking their maximum is still safe. False positives only reduce
+  the allowed shift. Probe indices are based on an odd step from the same hash.
+
+The planner sizes the shift table by **bytes** rather than number of slots, so
+packed modes may increase logical capacity at the same cache budget. The
+explicit `--wm-shift-bits auto` chooses 4 when exact, otherwise 8.
+The baseline default remains 8 until benchmarks establish an alternative.
+None of these strategies assumes a secret format or uses textual heuristics.
+An independent diagnostic traversal counts shift operations and zero shifts;
+it is excluded from timed scans. On Linux the peak RSS includes input, index
+construction, allocator overhead and other process memory.
 
 `primary_hot_bytes` estimates the frequently probed bitmap, Bloom or shift table;
 `hot_bytes` includes its confirmation hash table and `index_bytes` measures
@@ -104,10 +129,10 @@ to the chosen CPU set.
 ### Registry protocol and security boundary
 
 Little-endian binary stdin:
-- Fingerprints: ASCII `RKS2`, count u32, anchor width u32, base u64, WM q u32,
-  WM slot count u64, HMAC key length u32, key bytes; then count records
+- Fingerprints: ASCII `RKS3`, count u32, anchor width u32, base u64, WM q u32,
+  WM slot count u64, WM bits u32, WM probes u32, HMAC key length u32, key bytes; then count records
   (anchor u64, secret length u32, HMAC-SHA256 32 bytes). If WM, append
-  one byte per shift slot. See fixture.py for synthetic producer.
+  packed shift codes, low-order slot first (ceil(slots * bits / 8) bytes). Non-WM registries use zero for q, slots, bits and probes. See fixture.py for synthetic producer.
 - AC: ASCII `ACS2`, count u32, then records (length u32, raw bytes).
 
 A real vault-side producer must decrypt secrets only in trusted memory, build
@@ -128,9 +153,7 @@ equivalent to the fingerprint-only security design.
 injects known matches (including at partition boundaries and a prefix-only
 decoy), verifies count and position checksum every pass, and reports median
 MiB/s, min/max, construction time, index bytes, CPU set and resolved parameters.
-Results JSON is uploaded per CI job; synthetic files/registries are not uploaded.
+Results JSON, including shift diagnostics and peak RSS on Linux, is uploaded per CI job; synthetic files/registries are not uploaded.
 Times include worker creation/join, exclude reading input and building the index.
-CI compares default automatic settings against compressed/denser layouts,
-Bloom and WM profiles, with 1 worker, physical-core limit and logical CPUs when
-visible. The 1M run omits full dense AC to avoid excessive memory.
+CI now focuses on WM 8/4/2/1-bit shift filters and 1/2-probe profiles with 1 and all 4 logical CPU workers. The prior full algorithm comparison is preserved under results/gha-cache-aware/.
 `test.py --sanitize` runs ASan/UBSan correctness cases in CI.

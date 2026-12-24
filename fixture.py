@@ -21,16 +21,31 @@ def registry(patterns,plan):
         return b'ACS2'+struct.pack('<I',len(patterns))+b''.join(struct.pack('<I',len(s))+s for s in patterns)
     w,base,q,slots=tuple(plan[k] for k in ['anchor_bytes','base','wm_block_bytes','wm_slots'])
     if any(len(s)<w for s in patterns):raise ValueError('shorter secret: declare minimum length in engine plan')
-    out=bytearray(b'RKS2'+struct.pack('<IIQIQI',len(patterns),w,base,q,slots,len(KEY))+KEY)
+    bits,probes=plan['wm_shift_bits'],plan['wm_probes']
+    out=bytearray(b'RKS3'+struct.pack('<IIQIQIII',len(patterns),w,base,q,slots,bits,probes,len(KEY))+KEY)
     for s in patterns:out.extend(struct.pack('<QI32s',fingerprint(s[:w],base),len(s),hmac.digest(KEY,s,'sha256')))
     if q:
-        shifts=bytearray([w-q+1])*slots
-        mask=slots-1;default=w-q
+        maximum=w-q+1
+        levels=(1<<bits)-1
+        decode=[min(c,maximum) if maximum<=levels else (maximum if c else 0) if levels==1 else (1+(c-1)*(maximum-1)//(levels-1) if c else 0) for c in range(levels+1)]
+        # Canonical encoding rounds down. With 1 bit this is an inverted Bloom membership filter.
+        encode=[max(c for c in range(levels+1) if decode[c]<=v and (maximum>levels or c<=maximum)) for v in range(maximum+1)]
+        per_byte=8//bits
+        initial=sum(encode[maximum]<<(bits*j) for j in range(per_byte))
+        shifts=bytearray([initial])*((slots*bits+7)//8)
+        mask=slots-1
         for s in patterns:
-            for j in range(w-q+1):
-                k=mix(int.from_bytes(s[j:j+q],'little'))&mask
-                step=default-j
-                if step<shifts[k]:shifts[k]=step
+            for j in range(maximum):
+                h=mix(int.from_bytes(s[j:j+q],'little'))
+                step=(h>>32)|1
+                code=encode[maximum-1-j]
+                for probe in range(probes):
+                    k=(h+probe*step)&mask
+                    byte=k//per_byte
+                    off=(k%per_byte)*bits
+                    old=shifts[byte]
+                    if code<(old>>off)&levels:
+                        shifts[byte]=(old&~(levels<<off))|(code<<off)
         out.extend(shifts)
     return out
 

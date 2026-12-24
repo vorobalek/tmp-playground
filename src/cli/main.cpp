@@ -1,4 +1,4 @@
-#include "algorithm.hpp"
+#include "core/algorithm.hpp"
 #include <chrono>
 #include <fstream>
 #include <iomanip>
@@ -7,6 +7,8 @@
 #ifdef _WIN32
 #include <io.h>
 #include <fcntl.h>
+#else
+#include <sys/resource.h>
 #endif
 using namespace scan;
 namespace {
@@ -33,6 +35,13 @@ int main(int argc,char**argv){
             auto a=std::chrono::steady_clock::now();auto r=execute(*algo,data,p.cpus.size());
             auto seconds=std::chrono::duration<double>(std::chrono::steady_clock::now()-a).count();
             std::cout<<(i<0?"warmup":"sample")<<" "<<seconds<<" "<<r.candidates<<" "<<r.hits<<" "<<r.checksum<<"\n";
+        }
+        if(opts.diagnostics){
+            auto d=algo->diagnostics(data);
+            std::cout<<"diagnostic "<<d.steps<<" "<<d.zero_steps<<" "<<d.positions<<"\n";
+#ifndef _WIN32
+            rusage u{};if(getrusage(RUSAGE_SELF,&u)==0)std::cout<<"peak_rss_kib "<<u.ru_maxrss<<"\n";
+#endif
         }
     }catch(const std::exception& e){std::cerr<<"scanner: "<<e.what()<<"\n";return 1;}
 }

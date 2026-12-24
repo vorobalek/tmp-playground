@@ -1,7 +1,8 @@
-#include "algorithm.hpp"
-#include "fingerprint.hpp"
-#include "ac.hpp"
-#include "io.hpp"
+#include "core/algorithm.hpp"
+#include "algorithms/rabin_karp/rabin_karp.hpp"
+#include "algorithms/wu_manber/wu_manber.hpp"
+#include "algorithms/aho_corasick/aho_corasick.hpp"
+#include "io/registry.hpp"
 namespace scan {
 std::unique_ptr<ISearchAlgorithm> make_algorithm(const Plan& p){
     std::unique_ptr<ISearchAlgorithm> a;

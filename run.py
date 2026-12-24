@@ -11,7 +11,7 @@ def compile_engine(sanitize=False):
     exe=BUILD/('scanner-sanitized.exe' if os.name=='nt' else 'scanner-sanitized') if sanitize else EXE
     flags=['-O1','-g','-fsanitize=address,undefined','-fno-omit-frame-pointer'] if sanitize else ['-O3','-march=native','-DNDEBUG']
     if sanitize and os.name!='nt':flags+=['-no-pie']
-    subprocess.run(['g++','-std=c++20','-pthread',*flags,*map(str,sorted((ROOT/'src').glob('*.cpp'))),'-lcrypto','-o',str(exe)],check=True)
+    subprocess.run(['g++','-std=c++20','-pthread','-I'+str(ROOT/'src'),*flags,*map(str,sorted((ROOT/'src').rglob('*.cpp'))),'-lcrypto','-o',str(exe)],check=True)
     return exe
 
 def get_plan(exe,args):
@@ -22,11 +22,22 @@ def execute(exe,args,blob):
     lines=p.stdout.decode().splitlines()
     if not lines[0].startswith('plan ') or not lines[1].startswith('index '):raise RuntimeError('engine output')
     plan=json.loads(lines[0][5:]);_,build,size=lines[1].split()
-    rows=[]
+    rows=[];diag={}
     for line in lines[2:]:
+        if line.startswith('diagnostic '):
+            _,steps,zero,positions=line.split()
+            steps,zero,positions=map(int,(steps,zero,positions))
+            diag.update(steps=steps,zero_steps=zero,positions=positions,
+                        mean_shift=positions/steps if steps else None,
+                        zero_fraction=zero/steps if steps else None)
+            continue
+        if line.startswith('peak_rss_kib '):
+            diag['peak_rss_kib']=int(line.split()[1])
+            continue
         kind,sec,cand,hits,checksum=line.split()
+
         rows.append({'kind':kind,'seconds':float(sec),'candidates':int(cand),'hits':int(hits),'checksum':int(checksum)})
-    return plan,float(build),int(size),rows
+    return plan,float(build),int(size),rows,diag
 
 PROFILES={
 'rk-auto':['--algorithm','rk'],
@@ -39,7 +50,15 @@ PROFILES={
 'rkf-4':['--algorithm','rk-filter','--filter-probes','4'],
 'wm-auto':['--algorithm','wm'],
 'wm-q4':['--algorithm','wm','--wm-block-bytes','4'],
-'wm-q6':['--algorithm','wm','--wm-block-bytes','6'],
+ 'wm-q6':['--algorithm','wm','--wm-block-bytes','6'],
+'wm8':['--algorithm','wm','--index-layout','bitmap','--wm-block-bytes','4','--wm-shift-bits','8'],
+'wm4':['--algorithm','wm','--index-layout','bitmap','--wm-block-bytes','4','--wm-shift-bits','4'],
+'wm4-small':['--algorithm','wm','--index-layout','bitmap','--wm-block-bytes','4','--wm-shift-bits','4','--l3-budget-percent','32'],
+'wm2':['--algorithm','wm','--index-layout','bitmap','--wm-block-bytes','4','--wm-shift-bits','2'],
+'wm2-2':['--algorithm','wm','--index-layout','bitmap','--wm-block-bytes','4','--wm-shift-bits','2','--wm-probes','2'],
+'wm-bloom':['--algorithm','wm','--index-layout','bitmap','--wm-block-bytes','4','--wm-shift-bits','1'],
+'wm-bloom-2':['--algorithm','wm','--index-layout','bitmap','--wm-block-bytes','4','--wm-shift-bits','1','--wm-probes','2'],
+
 'ac-compact':['--algorithm','ac','--ac-layout','compact'],
 'ac-dense':['--algorithm','ac','--ac-layout','dense'],
 }
@@ -85,21 +104,21 @@ def main():
             for profile in a.profiles:
                 args=cpu_args+PROFILES[profile]+a.engine_args
                 plan=get_plan(exe,args)
-                key=(plan['algorithm']=='ac',plan['anchor_bytes'],plan['base'],plan['wm_block_bytes'],plan['wm_slots'])
+                key=(plan['algorithm']=='ac',plan['anchor_bytes'],plan['base'],plan['wm_block_bytes'],plan['wm_slots'],plan['wm_shift_bits'],plan['wm_probes'])
                 if key not in blobs:blobs[key]=registry(patterns,plan)
                 jobs.append((profile,args,key))
         for b in range(a.blocks):
             rng.shuffle(jobs)
             for profile,args,key in jobs:
                 try:
-                    plan,build,size,rows=execute(exe,args+['--input',str(data),'--repeats',str(a.repeats),'--warmup',str(a.warmup)],blobs[key])
+                    plan,build,size,rows,diag=execute(exe,args+['--input',str(data),'--repeats',str(a.repeats),'--warmup',str(a.warmup),'--diagnostics'],blobs[key])
                     if len(rows)!=a.repeats+a.warmup or any(r['hits']!=expected['hits'] or r['checksum']!=expected['checksum'] for r in rows):raise RuntimeError('correctness mismatch')
                     samples=[r['seconds'] for r in rows if r['kind']=='sample']
                     if len(samples)!=a.repeats:raise RuntimeError('invalid sample count')
                     throughput=a.mib/statistics.median(samples)
-                    rec={'profile':profile,'block':b,'plan':plan,'build_seconds':build,'index_bytes':size,'median_mib_s':throughput,'samples':rows}
+                    rec={'profile':profile,'block':b,'plan':plan,'build_seconds':build,'index_bytes':size,'median_mib_s':throughput,'samples':rows,'diagnostics':diag}
                     result['results'].append(rec)
-                    print(f"BENCH count={count} profile={profile} workers={plan['workers']} cpus={plan['cpus']} slots={plan['slots']} wm_slots={plan['wm_slots']} index_bytes={size} hot_bytes={plan['hot_bytes']} primary_hot_bytes={plan['primary_hot_bytes']} median_mib_s={throughput:.2f} min={a.mib/max(samples):.2f} max={a.mib/min(samples):.2f} build_ms={build*1000:.3f} hits={expected['hits']}",flush=True)
+                    print(f"BENCH count={count} profile={profile} workers={plan['workers']} cpus={plan['cpus']} slots={plan['slots']} wm_slots={plan['wm_slots']} index_bytes={size} hot_bytes={plan['hot_bytes']} primary_hot_bytes={plan['primary_hot_bytes']} median_mib_s={throughput:.2f} min={a.mib/max(samples):.2f} max={a.mib/min(samples):.2f} build_ms={build*1000:.3f} hits={expected['hits']} wm_bits={plan['wm_shift_bits']} wm_probes={plan['wm_probes']} mean_shift={diag.get('mean_shift')} zero_fraction={diag.get('zero_fraction')} peak_rss_kib={diag.get('peak_rss_kib')}",flush=True)
                 except Exception as e:
                     result['errors'].append({'profile':profile,'args':args,'error':str(e)});print('ERROR',profile,e,file=sys.stderr,flush=True)
                 a.output.parent.mkdir(exist_ok=True,parents=True);a.output.write_text(json.dumps(result,indent=2)+'\n')

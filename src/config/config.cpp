@@ -1,4 +1,4 @@
-#include "config.hpp"
+#include "config/config.hpp"
 #include <algorithm>
 #include <bit>
 #include <cmath>
@@ -21,16 +21,17 @@ std::string Options::usage(){return R"(scanner --algorithm rk|rk-filter|wm|ac --
   --cache-l2-bytes N --cache-l3-bytes N --l2-budget-percent N --l3-budget-percent N
   --l2-load F --l3-load F --tight-load F --spill-load F
   --filter-bits-per-entry N --filter-probes N --filter-words auto|N
-  --wm-block-bytes N --wm-slots auto|N --wm-load F --wm-table-load F
+  --wm-block-bytes N --wm-slots auto|N --wm-shift-bits auto|1|2|4|8 --wm-probes N
+  --wm-load F --wm-table-load F
   --filter-table-load F
   --ac-layout compact|dense --ac-dense-depth N --index-memory-limit-mib N
-  --repeats N --warmup N --help
+  --repeats N --warmup N --diagnostics --help
 )";}
 Options Options::parse(int argc,char**argv){
     Options o;std::unordered_set<std::string> seen;
     for(int i=1;i<argc;i++){
         std::string k=argv[i];if(!seen.insert(k).second)throw std::runtime_error("duplicate option "+k);
-        if(k=="--help"){o.help=true;continue;}if(k=="--plan"){o.plan=true;continue;}
+        if(k=="--help"){o.help=true;continue;}if(k=="--plan"){o.plan=true;continue;}if(k=="--diagnostics"){o.diagnostics=true;continue;}
         if(k=="--no-affinity"){o.affinity=false;continue;}if(k=="--allow-unknown-topology"){o.allow_unknown=true;continue;}
         if(i+1==argc)throw std::runtime_error("missing value "+k);
         std::string v=argv[++i];
@@ -46,7 +47,7 @@ Options Options::parse(int argc,char**argv){
         NUM("--secret-count",count);NUM("--core-limit",core_limit);NUM("--anchor-bytes",anchor);NUM("--min-secret-bytes",shortest);
         NUM("--max-secret-bytes",max_secret);NUM("--base",base);NUM("--slots",slots);NUM("--id-bits",id_bits);
         NUM("--filter-bits-per-entry",filter_bits);NUM("--filter-probes",filter_probes);NUM("--filter-words",filter_words);
-        NUM("--wm-block-bytes",wm_block);NUM("--wm-slots",wm_slots);NUM("--ac-dense-depth",ac_depth);
+        NUM("--wm-block-bytes",wm_block);NUM("--wm-slots",wm_slots);NUM("--wm-shift-bits",wm_bits);NUM("--wm-probes",wm_probes);NUM("--ac-dense-depth",ac_depth);
         NUM("--cache-l2-bytes",cache_l2);NUM("--cache-l3-bytes",cache_l3);NUM("--l2-budget-percent",l2_percent);NUM("--l3-budget-percent",l3_percent);
         NUM("--index-memory-limit-mib",mem_limit_mib);
         FLOAT("--target-load",target_load);FLOAT("--l2-load",l2_load);FLOAT("--l3-load",l3_load);FLOAT("--tight-load",tight_load);FLOAT("--spill-load",spill_load);FLOAT("--wm-load",wm_load);FLOAT("--filter-table-load",filter_table_load);FLOAT("--wm-table-load",wm_table_load);
@@ -62,7 +63,7 @@ Options Options::parse(int argc,char**argv){
     if(!o.count||o.count>10000000||!o.anchor||o.anchor>255||!o.max_secret||o.max_secret>1000000||o.shortest>o.max_secret||o.anchor>o.max_secret)
         throw std::runtime_error("invalid count or secret dimensions");
     if(o.base<3||!(o.base&1))throw std::runtime_error("base must be odd >=3");
-    if(!o.filter_bits||o.filter_bits>1024||o.filter_probes<1||o.filter_probes>8||!o.wm_block||o.wm_block>8||!o.ac_depth||o.ac_depth>32)
+    if(!o.filter_bits||o.filter_bits>1024||o.filter_probes<1||o.filter_probes>8||!o.wm_block||o.wm_block>8||(o.wm_bits!=0&&o.wm_bits!=1&&o.wm_bits!=2&&o.wm_bits!=4&&o.wm_bits!=8)||!o.wm_probes||o.wm_probes>8||!o.ac_depth||o.ac_depth>32)
         throw std::runtime_error("invalid filter, WM or AC parameter");
     auto load=[](double x){return x>0&&x<1;};
     if((o.target_load&&!load(o.target_load))||!load(o.l2_load)||!load(o.l3_load)||!load(o.tight_load)||!load(o.spill_load)||!load(o.wm_load)||!load(o.filter_table_load)||!load(o.wm_table_load)||
@@ -103,13 +104,14 @@ Plan Plan::resolve(Options o,const Host& host){
     }
     if(o.algorithm=="wm"){
         p.wm_q=std::min(p.anchor,o.wm_block);
+        p.wm_bits=o.wm_bits?o.wm_bits:(p.anchor-p.wm_q+1<=15?4:8);
         auto ideal=power2(std::size_t(std::ceil(o.count*(p.anchor-p.wm_q+1)/o.wm_load)));
-        p.wm_slots=o.wm_slots?o.wm_slots:std::min(ideal,std::max<std::size_t>(1,std::bit_floor(l3_budget)));
-        if(!std::has_single_bit(p.wm_slots))throw std::runtime_error("wm-slots must be power of two");
+        p.wm_slots=o.wm_slots?o.wm_slots:std::min(ideal,std::max<std::size_t>(1,std::bit_floor(l3_budget*8/p.wm_bits)));
+        if(p.wm_slots>std::numeric_limits<std::size_t>::max()/8||!std::has_single_bit(p.wm_slots))throw std::runtime_error("wm-slots must be power of two");
     }
     auto budget=o.mem_limit_mib*1024*1024;
-    if(p.slots>budget/slot_bytes||p.filter_words>budget/8||p.wm_slots>budget)throw std::runtime_error("index capacity exceeds configured memory limit");
-    auto estimate=p.slots*slot_bytes+o.count*60+p.filter_words*8+p.wm_slots;
+    if(p.slots>budget/slot_bytes||p.filter_words>budget/8||p.wm_bytes()>budget)throw std::runtime_error("index capacity exceeds configured memory limit");
+    auto estimate=p.slots*slot_bytes+o.count*60+p.filter_words*8+p.wm_bytes();
     if(o.index_layout=="bitmap")estimate+=table_bytes(p.slots);
     if(estimate>budget)throw std::runtime_error("index exceeds configured memory limit");
     return p;
@@ -118,7 +120,7 @@ std::string Plan::json()const{
     std::size_t table=opts.index_layout=="bitmap"?((slots+63)/64)*12+opts.count*4:slots*(opts.index_layout=="packed"?4:12);
     std::ostringstream s;s<<"{\"algorithm\":\""<<opts.algorithm<<"\",\"index_layout\":\""<<opts.index_layout<<"\",\"ac_layout\":\""<<opts.ac_layout
     <<"\",\"count\":"<<opts.count<<",\"workers\":"<<cpus.size()<<",\"hyperthreading\":\""<<(opts.ht?"on":"off")<<"\",\"affinity\":"<<(opts.affinity?"true":"false")<<",\"topology_known\":"<<(topology_known?"true":"false")<<",\"cache_detected\":"<<(cache_detected?"true":"false")
-    <<",\"hot_bytes\":"<<(opts.algorithm=="ac"?"null":std::to_string(table+filter_words*8+wm_slots))<<",\"table_bytes\":"<<(opts.algorithm=="ac"?"null":std::to_string(table))<<",\"primary_hot_bytes\":"<<(opts.algorithm=="ac"?"null":std::to_string(wm_slots?wm_slots:filter_words?filter_words*8:opts.index_layout=="bitmap"?((slots+63)/64)*8:table))<<",\"l2_bytes\":"<<l2<<",\"l3_bytes\":"<<l3<<",\"anchor_bytes\":"<<anchor<<",\"base\":"<<opts.base<<",\"slots\":"<<slots<<",\"id_bits\":"<<id_bits<<",\"filter_words\":"<<filter_words<<",\"filter_probes\":"<<opts.filter_probes<<",\"wm_block_bytes\":"<<wm_q<<",\"wm_slots\":"<<wm_slots<<",\"cpus\":[";
+    <<",\"hot_bytes\":"<<(opts.algorithm=="ac"?"null":std::to_string(table+filter_words*8+wm_bytes()))<<",\"table_bytes\":"<<(opts.algorithm=="ac"?"null":std::to_string(table))<<",\"primary_hot_bytes\":"<<(opts.algorithm=="ac"?"null":std::to_string(wm_slots?wm_bytes():filter_words?filter_words*8:opts.index_layout=="bitmap"?((slots+63)/64)*8:table))<<",\"l2_bytes\":"<<l2<<",\"l3_bytes\":"<<l3<<",\"anchor_bytes\":"<<anchor<<",\"base\":"<<opts.base<<",\"slots\":"<<slots<<",\"id_bits\":"<<id_bits<<",\"filter_words\":"<<filter_words<<",\"filter_probes\":"<<opts.filter_probes<<",\"wm_block_bytes\":"<<wm_q<<",\"wm_shift_bits\":"<<wm_bits<<",\"wm_probes\":"<<(wm_slots?opts.wm_probes:0)<<",\"wm_bytes\":"<<wm_bytes()<<",\"wm_slots\":"<<wm_slots<<",\"cpus\":[";
     for(std::size_t i=0;i<cpus.size();i++){if(i)s<<",";s<<cpus[i];}s<<"]}";return s.str();
 }
 }

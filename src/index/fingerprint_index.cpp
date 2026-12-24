@@ -1,10 +1,10 @@
-#include "fingerprint.hpp"
-#include "io.hpp"
+#include "index/fingerprint_index.hpp"
+#include "io/registry.hpp"
 #include <limits>
 namespace scan {
 FingerprintIndex::FingerprintIndex(const Plan& p){
-    magic("RKS2");
-    if(read_u(4)!=p.opts.count||read_u(4)!=p.anchor||read_u(8)!=p.opts.base||read_u(4)!=p.wm_q||read_u(8)!=p.wm_slots)
+    magic("RKS3");
+    if(read_u(4)!=p.opts.count||read_u(4)!=p.anchor||read_u(8)!=p.opts.base||read_u(4)!=p.wm_q||read_u(8)!=p.wm_slots||read_u(4)!=p.wm_bits||read_u(4)!=(p.wm_slots?p.opts.wm_probes:0))
         throw std::runtime_error("registry dimensions don't match plan");
     auto keylen=read_u(4);if(keylen<16||keylen>1024)throw std::runtime_error("HMAC key length");
     key_.resize(keylen);read_exact(key_.data(),keylen);
@@ -40,11 +40,4 @@ FingerprintIndex::FingerprintIndex(const Plan& p){
     }
 }
 std::size_t FingerprintIndex::bytes()const{return records_.size()*sizeof(Record)+key_.size()+keys_.size()*sizeof(U)+(heads_.size()+next_.size()+slots_.size()+ranks_.size())*4+occupied_.size()*8;}
-BitFilter::BitFilter(const Plan& p,const FingerprintIndex& idx):words_(p.filter_words),probes_(unsigned(p.opts.filter_probes)){
-    for(std::size_t i=0;i<idx.size();i++){U m=mix(idx.anchor(i));words_[m&(words_.size()-1)]|=probes_==1?mask<true>(m):mask<false>(m);}
-}
-WuManberAlgorithm::WuManberAlgorithm(const Plan& p):idx_(p),shifts_(p.wm_slots),w_(p.anchor),q_(p.wm_q),base_(p.opts.base),layout_(p.opts.index_layout=="bitmap"?2:p.opts.index_layout=="packed"?1:0){
-    read_exact(shifts_.data(),shifts_.size());
-    for(auto v:shifts_)if(v>w_-q_+1)throw std::runtime_error("invalid WM shift");
-}
 }

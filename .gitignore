@@ -1,5 +1,5 @@
 build/
-**/bin/
-**/obj/
 __pycache__/
+scanner
+scanner.exe
 results.json

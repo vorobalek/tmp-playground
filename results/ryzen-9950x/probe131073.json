@@ -1,0 +1,935 @@
+{
+  "expected": {
+    "bytes": 134217728,
+    "secrets": 131073,
+    "hits": 110,
+    "candidates": 114,
+    "checksum": 7247678803529458
+  },
+  "data_sha256": "3fb6cea15495b126bd0e200a375e7053ceb34f9641df06d54f633e0e94c66c7b",
+  "warmup": 2,
+  "repeats": 5,
+  "results": [
+    {
+      "language": "cpp",
+      "layout": "packed",
+      "workers": 1,
+      "cpus": [
+        0
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 198.331843262063,
+      "index_bytes": 9961532,
+      "build_seconds": 0.0016461,
+      "peak_working_set": 158253056,
+      "samples": [
+        {
+          "seconds": 0.646492,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.643653,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.645383,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.645025,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.648192,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        }
+      ],
+      "warmups": [
+        {
+          "seconds": 0.645038,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.645574,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        }
+      ]
+    },
+    {
+      "language": "cpp",
+      "layout": "packed",
+      "workers": 2,
+      "cpus": [
+        0,
+        2
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 392.6271974086605,
+      "index_bytes": 9961532,
+      "build_seconds": 0.0016461,
+      "peak_working_set": 158404608,
+      "samples": [
+        {
+          "seconds": 0.326438,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.322618,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.326164,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.326009,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.32352,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        }
+      ],
+      "warmups": [
+        {
+          "seconds": 0.326955,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.32585,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        }
+      ]
+    },
+    {
+      "language": "cpp",
+      "layout": "packed",
+      "workers": 4,
+      "cpus": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 769.3741021464335,
+      "index_bytes": 9961532,
+      "build_seconds": 0.0016461,
+      "peak_working_set": 158441472,
+      "samples": [
+        {
+          "seconds": 0.170147,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.167567,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.165686,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.166178,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.166369,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        }
+      ],
+      "warmups": [
+        {
+          "seconds": 0.166833,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.166588,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        }
+      ]
+    },
+    {
+      "language": "cpp",
+      "layout": "packed",
+      "workers": 8,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 1476.791301699233,
+      "index_bytes": 9961532,
+      "build_seconds": 0.0016461,
+      "peak_working_set": 158527488,
+      "samples": [
+        {
+          "seconds": 0.0866744,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.0870029,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.0856821,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.0857462,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.090274,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        }
+      ],
+      "warmups": [
+        {
+          "seconds": 0.0885262,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.089065,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        }
+      ]
+    },
+    {
+      "language": "cpp",
+      "layout": "packed",
+      "workers": 16,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 2346.9271755831564,
+      "index_bytes": 9961532,
+      "build_seconds": 0.0016461,
+      "peak_working_set": 158732288,
+      "samples": [
+        {
+          "seconds": 0.055946,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.051774,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.0545394,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.0548814,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.0537935,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        }
+      ],
+      "warmups": [
+        {
+          "seconds": 0.0507029,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.0554642,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        }
+      ]
+    },
+    {
+      "language": "cpp",
+      "layout": "packed",
+      "workers": 32,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31
+      ],
+      "modes": [
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 3658.951424561283,
+      "index_bytes": 9961532,
+      "build_seconds": 0.0016461,
+      "peak_working_set": 159154176,
+      "samples": [
+        {
+          "seconds": 0.0340718,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.0353631,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.0338241,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.0352326,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.0349827,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        }
+      ],
+      "warmups": [
+        {
+          "seconds": 0.035279,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.035972,
+          "hits": 110,
+          "candidates": 114,
+          "checksum": 7247678803529458
+        }
+      ]
+    },
+    {
+      "language": "cpp",
+      "layout": "compact",
+      "workers": 1,
+      "cpus": [
+        0
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 139.92404747797835,
+      "index_bytes": 79224408,
+      "build_seconds": 0.0764026,
+      "peak_working_set": 273674240,
+      "samples": [
+        {
+          "seconds": 0.914427,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.926648,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.909073,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.914782,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.920365,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        }
+      ],
+      "warmups": [
+        {
+          "seconds": 0.899837,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.895313,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        }
+      ]
+    },
+    {
+      "language": "cpp",
+      "layout": "compact",
+      "workers": 2,
+      "cpus": [
+        0,
+        2
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 285.9229839637414,
+      "index_bytes": 79224408,
+      "build_seconds": 0.0764026,
+      "peak_working_set": 273674240,
+      "samples": [
+        {
+          "seconds": 0.460824,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.447673,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.450506,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.445277,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.443889,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        }
+      ],
+      "warmups": [
+        {
+          "seconds": 0.451362,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.469188,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        }
+      ]
+    },
+    {
+      "language": "cpp",
+      "layout": "compact",
+      "workers": 4,
+      "cpus": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 560.9090231857003,
+      "index_bytes": 79224408,
+      "build_seconds": 0.0764026,
+      "peak_working_set": 273674240,
+      "samples": [
+        {
+          "seconds": 0.225102,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.225047,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.228201,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.228824,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.232024,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        }
+      ],
+      "warmups": [
+        {
+          "seconds": 0.227237,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.227451,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        }
+      ]
+    },
+    {
+      "language": "cpp",
+      "layout": "compact",
+      "workers": 8,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 1071.5152732782508,
+      "index_bytes": 79224408,
+      "build_seconds": 0.0764026,
+      "peak_working_set": 273674240,
+      "samples": [
+        {
+          "seconds": 0.116082,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.117932,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.12923,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.132184,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.119457,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        }
+      ],
+      "warmups": [
+        {
+          "seconds": 0.117264,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.116263,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        }
+      ]
+    },
+    {
+      "language": "cpp",
+      "layout": "compact",
+      "workers": 16,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 1818.6519810519198,
+      "index_bytes": 79224408,
+      "build_seconds": 0.0764026,
+      "peak_working_set": 273674240,
+      "samples": [
+        {
+          "seconds": 0.0699063,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.0709052,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.0689436,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.0703818,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.0726824,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        }
+      ],
+      "warmups": [
+        {
+          "seconds": 0.071361,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.0721823,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        }
+      ]
+    },
+    {
+      "language": "cpp",
+      "layout": "compact",
+      "workers": 32,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31
+      ],
+      "modes": [
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 2649.116271368848,
+      "index_bytes": 79224408,
+      "build_seconds": 0.0764026,
+      "peak_working_set": 273674240,
+      "samples": [
+        {
+          "seconds": 0.0508498,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.048318,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.0473039,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.0693632,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.0481338,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        }
+      ],
+      "warmups": [
+        {
+          "seconds": 0.0534408,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        },
+        {
+          "seconds": 0.0548991,
+          "hits": 110,
+          "candidates": 0,
+          "checksum": 7247678803529458
+        }
+      ]
+    }
+  ],
+  "errors": {},
+  "physical_first": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28,
+    30
+  ],
+  "logical_cpus": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28,
+    30,
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23,
+    25,
+    27,
+    29,
+    31
+  ]
+}

@@ -1,3 +1,4 @@
+#include <memory>
 #include <openssl/hmac.h>
 #include <algorithm>
 #include <array>
@@ -10,6 +11,10 @@
 #include <stdexcept>
 #include <vector>
 #include <thread>
+#ifdef _WIN32
+#include <io.h>
+#include <fcntl.h>
+#endif
 
 using U = uint64_t;
 constexpr size_t W=16, COUNT=10000, CAP=32768;
@@ -34,13 +39,14 @@ U le(const unsigned char* p,size_t n) {
     U v=0; for(size_t i=0;i<n;i++) v|=U(p[i])<<(8*i); return v;
 }
 struct Index {
-    std::vector<U> keys=std::vector<U>(CAP);
-    std::vector<int> heads=std::vector<int>(CAP,-1), next=std::vector<int>(COUNT,-1);
+    std::vector<U> keys,anchors;
+    std::vector<int> heads,next,packed_next;
     std::vector<Record> rec;
-    std::vector<uint32_t> slots=std::vector<uint32_t>(CAP);
-    std::vector<U> anchors=std::vector<U>(COUNT);
-    std::vector<int> packed_next=std::vector<int>(COUNT,-1);
-    explicit Index(const std::vector<unsigned char>& raw) {
+    std::vector<uint32_t> slots;
+    explicit Index(const std::vector<unsigned char>& raw,bool packed) {
+        rec.reserve(COUNT);
+        if(packed){slots.resize(CAP);anchors.resize(COUNT);packed_next.resize(COUNT);}
+        else{keys.resize(CAP);heads.assign(CAP,-1);next.resize(COUNT);}
         if(raw.size()!=COUNT*44) throw std::runtime_error("index size");
         for(size_t i=0;i<COUNT;i++) {
             const auto* p=raw.data()+i*44;
@@ -49,8 +55,10 @@ struct Index {
             std::memcpy(r.mac.data(),p+12,32);
             rec.push_back(r);
             size_t k=mix(r.anchor)&(CAP-1);
+            if(!packed){
             while(heads[k]!=-1 && keys[k]!=r.anchor) k=(k+1)&(CAP-1);
             keys[k]=r.anchor; next[i]=heads[k]; heads[k]=int(i);
+            continue;}
             anchors[i]=r.anchor;
             U m=mix(r.anchor); uint32_t tag=uint32_t(m>>48);
             k=m&(CAP-1);
@@ -114,14 +122,46 @@ Result scan(const std::vector<unsigned char>& data,const Index& idx,size_t worke
     for(auto r:results){sum.candidates+=r.candidates;sum.hits+=r.hits;sum.checksum+=r.checksum;}
     return sum;
 }
+#include "ac.hpp"
+template<bool Packed>
+Result ac_scan(const std::vector<unsigned char>& data,const AC& idx,size_t workers) {
+    size_t total=data.size()<W?0:data.size()-W+1;
+    if(!total) return {};
+    if(workers==1) return ac_range<Packed>(data,idx,0,total);
+    std::vector<Result> results(workers); std::vector<std::thread> threads;
+    auto work=[&](size_t w){ results[w]=ac_range<Packed>(data,idx,total*w/workers,total*(w+1)/workers); };
+    for(size_t w=1;w<workers;w++) threads.emplace_back(work,w);
+    work(0);
+    for(auto& t:threads)t.join();
+    Result sum;
+    for(auto r:results){sum.candidates+=r.candidates;sum.hits+=r.hits;sum.checksum+=r.checksum;}
+    return sum;
+}
 int main(int argc,char**argv) {
     if(argc!=7) return 2;
-    auto data=bytes(argv[1]); Index idx(bytes(argv[2]));
+    auto data=bytes(argv[1]);
+#ifdef _WIN32
+    _setmode(_fileno(stdin),_O_BINARY);
+#endif
+    std::vector<unsigned char> raw(COUNT*44);
+    if(!std::cin.read(reinterpret_cast<char*>(raw.data()),raw.size())) return 2;
+
     int repeats=std::stoi(argv[3]),warm=std::stoi(argv[4]);
     int workers=std::stoi(argv[5]); bool packed=std::string(argv[6])=="packed";
-    if(repeats<1||warm<0||workers<1||(std::string(argv[6])!="flat"&&!packed)) return 2;
+    std::string mode=argv[6];
+    bool ac=mode=="dense"||mode=="compact";
+    if(repeats<1||warm<0||workers<1||(!ac&&mode!="flat"&&!packed)) return 2;
+    auto start=std::chrono::steady_clock::now();
+    std::unique_ptr<Index> rk;std::unique_ptr<AC> autom;
+    if(ac)autom=std::make_unique<AC>(raw,mode=="dense");
+    else rk=std::make_unique<Index>(raw,packed);
+    double build=std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count();
+    size_t size=ac?autom->size():COUNT*(sizeof(Record)+4)+(packed?4*CAP+8*COUNT:12*CAP);
+    std::cout<<"index "<<build<<" "<<size<<std::endl;
     for(int i=-warm;i<repeats;i++) {
-        auto t=std::chrono::steady_clock::now(); auto r=packed?scan<true>(data,idx,workers):scan<false>(data,idx,workers);
+        auto t=std::chrono::steady_clock::now(); auto r=ac?
+            (mode=="compact"?ac_scan<true>(data,*autom,workers):ac_scan<false>(data,*autom,workers)):
+            (packed?scan<true>(data,*rk,workers):scan<false>(data,*rk,workers));
         double sec=std::chrono::duration<double>(std::chrono::steady_clock::now()-t).count();
         std::cout << (i<0?"warmup":"sample") << " " << sec << " " << r.candidates << " " << r.hits << " " << r.checksum << "\n";
     }

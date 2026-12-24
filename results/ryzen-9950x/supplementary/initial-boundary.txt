@@ -1,0 +1,7 @@
+{'bytes': 4194304, 'secrets': 10000, 'hits': 134, 'candidates': 138, 'checksum': 276724354962118}
+['build/cpp.exe'] flat OK
+['build/cpp.exe'] packed OK
+['build/rust.exe'] flat OK
+['build/rust.exe'] packed OK
+['dotnet', 'build/cs/Bench.dll'] flat OK
+['dotnet', 'build/cs/Bench.dll'] packed OK

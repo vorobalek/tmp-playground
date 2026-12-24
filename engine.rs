@@ -19,9 +19,10 @@ fn mix(mut x:u64)->u64 {
 struct Record {len:usize,mac:[u8;32]}
 struct Index {keys:Vec<u64>,heads:Vec<i32>,next:Vec<i32>,rec:Vec<Record>,slots:Vec<u32>,anchors:Vec<u64>,packed_next:Vec<i32>}
 impl Index {
-    fn new(raw:&[u8])->Self {
+    fn new(raw:&[u8],packed:bool)->Self {
         assert_eq!(raw.len(),COUNT*44);
-        let mut idx=Self{keys:vec![0;CAP],heads:vec![-1;CAP],next:vec![-1;COUNT],rec:Vec::with_capacity(COUNT),slots:vec![0;CAP],anchors:vec![0;COUNT],packed_next:vec![-1;COUNT]};
+        let (flat,regular,slots,extra)=if packed{(0,0,CAP,COUNT)}else{(CAP,COUNT,0,0)};
+        let mut idx=Self{keys:vec![0;flat],heads:vec![-1;flat],next:vec![-1;regular],rec:Vec::with_capacity(COUNT),slots:vec![0;slots],anchors:vec![0;extra],packed_next:vec![-1;extra]};
         for (i,p) in raw.chunks_exact(44).enumerate() {
             let anchor=u64::from_le_bytes(p[..8].try_into().unwrap());
             let len=u32::from_le_bytes(p[8..12].try_into().unwrap()) as usize;
@@ -29,8 +30,10 @@ impl Index {
             let mac=p[12..44].try_into().unwrap();
             idx.rec.push(Record{len,mac});
             let mut k=mix(anchor) as usize & (CAP-1);
+            if !packed {
             while idx.heads[k]!=-1 && idx.keys[k]!=anchor {k=(k+1)&(CAP-1);}
             idx.keys[k]=anchor; idx.next[i]=idx.heads[k];idx.heads[k]=i as i32;
+            continue;}
             idx.anchors[i]=anchor;
             let m=mix(anchor);let tag=(m>>48) as u32;
             k=m as usize&(CAP-1);let mut slot=idx.slots[k];
@@ -103,14 +106,50 @@ fn scan<const PACKED:bool>(data:&[u8],idx:&Index,workers:usize)->Result {
         r
     })
 }
+include!("ac.rs");
+fn ac_scan<const PACKED:bool>(data:&[u8],idx:&AC,workers:usize)->Result {
+    if data.len()<W {return Result::default();}
+    let total=data.len()-W+1;
+    if workers==1 {return ac_range::<PACKED>(data,idx,0,total);}
+    std::thread::scope(|s|{
+        let mut handles=Vec::with_capacity(workers-1);
+        for w in 1..workers {
+            handles.push(s.spawn(move || ac_range::<PACKED>(data,idx,total*w/workers,total*(w+1)/workers)));
+        }
+        let mut r=ac_range::<PACKED>(data,idx,0,total/workers);
+        for h in handles {let b=h.join().unwrap();r.candidates+=b.candidates;r.hits+=b.hits;r.checksum=r.checksum.wrapping_add(b.checksum);}
+        r
+    })
+}
 fn main(){
     let a:Vec<String>=env::args().collect();assert_eq!(a.len(),7);
-    let data=fs::read(&a[1]).unwrap();let idx=Index::new(&fs::read(&a[2]).unwrap());
+    let data=fs::read(&a[1]).unwrap();
+    use std::io::Read;
+    let mut raw=Vec::new();
+    std::io::stdin().read_to_end(&mut raw).unwrap();
+
     let repeats:i32=a[3].parse().unwrap();let warm:i32=a[4].parse().unwrap();assert!(repeats>=1&&warm>=0);
     let workers:usize=a[5].parse().unwrap();assert!(workers>=1);
-    assert!(a[6]=="flat"||a[6]=="packed");let packed=a[6]=="packed";
+    let packed=a[6]=="packed";
+    let ac=a[6]=="compact"||a[6]=="dense";
+    assert!(ac||packed||a[6]=="flat");
+    let start=Instant::now();
+    let rk=(!ac).then(||Index::new(&raw,packed));
+    let autom=ac.then(||AC::new(&raw,a[6]=="dense"));
+    let build=start.elapsed().as_secs_f64();
+    let size=if let Some(idx)=&autom{idx.size()}else{
+        COUNT*(std::mem::size_of::<Record>()+4)+if packed{4*CAP+8*COUNT}else{12*CAP}
+    };
+    println!("index {} {}",build,size);
     for i in -warm..repeats {
-        let t=Instant::now();let r=if packed {scan::<true>(&data,&idx,workers)} else {scan::<false>(&data,&idx,workers)};let sec=t.elapsed().as_secs_f64();
+        let t=Instant::now();
+        let r=if let Some(idx)=&autom {
+            if a[6]=="compact"{ac_scan::<true>(&data,idx,workers)}else{ac_scan::<false>(&data,idx,workers)}
+        }else{
+            let idx=rk.as_ref().unwrap();
+            if packed{scan::<true>(&data,idx,workers)}else{scan::<false>(&data,idx,workers)}
+        };
+        let sec=t.elapsed().as_secs_f64();
         println!("{} {:.9} {} {} {}",if i<0 {"warmup"} else {"sample"},sec,r.candidates,r.hits,r.checksum);
     }
 }

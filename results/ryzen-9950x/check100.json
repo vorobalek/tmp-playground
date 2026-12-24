@@ -1,0 +1,2611 @@
+{
+  "expected": {
+    "bytes": 4194304,
+    "secrets": 100000,
+    "hits": 186,
+    "candidates": 238,
+    "checksum": 381581966174359
+  },
+  "data_sha256": "2a892645ab227c3140d1a8c2e72b302259b4aa3e74445c5753050ff2155c079e",
+  "warmup": 0,
+  "repeats": 1,
+  "results": [
+    {
+      "language": "cpp",
+      "layout": "flat",
+      "workers": 1,
+      "cpus": [
+        0
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 114.4996650884796,
+      "index_bytes": 8345728,
+      "build_seconds": 0.0015067,
+      "peak_working_set": 25210880,
+      "samples": [
+        {
+          "seconds": 0.0349346,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "cpp",
+      "layout": "flat",
+      "workers": 2,
+      "cpus": [
+        0,
+        2
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 222.62170450308054,
+      "index_bytes": 8345728,
+      "build_seconds": 0.0015067,
+      "peak_working_set": 25387008,
+      "samples": [
+        {
+          "seconds": 0.0179677,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "cpp",
+      "layout": "flat",
+      "workers": 4,
+      "cpus": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 430.839490747722,
+      "index_bytes": 8345728,
+      "build_seconds": 0.0015067,
+      "peak_working_set": 25415680,
+      "samples": [
+        {
+          "seconds": 0.0092842,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "cpp",
+      "layout": "flat",
+      "workers": 8,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 697.3622273749542,
+      "index_bytes": 8345728,
+      "build_seconds": 0.0015067,
+      "peak_working_set": 25505792,
+      "samples": [
+        {
+          "seconds": 0.0057359,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "cpp",
+      "layout": "flat",
+      "workers": 16,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 787.4325760856727,
+      "index_bytes": 8345728,
+      "build_seconds": 0.0015067,
+      "peak_working_set": 25673728,
+      "samples": [
+        {
+          "seconds": 0.0050798,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "cpp",
+      "layout": "flat",
+      "workers": 32,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31
+      ],
+      "modes": [
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 688.9424733034791,
+      "index_bytes": 8345728,
+      "build_seconds": 0.0015067,
+      "peak_working_set": 26034176,
+      "samples": [
+        {
+          "seconds": 0.005806,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "flat",
+      "workers": 1,
+      "cpus": [
+        0
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 108.92089347808921,
+      "index_bytes": 7545728,
+      "build_seconds": 0.0015732,
+      "peak_working_set": 24072192,
+      "samples": [
+        {
+          "seconds": 0.0367239,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "flat",
+      "workers": 2,
+      "cpus": [
+        0,
+        2
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 218.4694033600594,
+      "index_bytes": 7545728,
+      "build_seconds": 0.0015732,
+      "peak_working_set": 24166400,
+      "samples": [
+        {
+          "seconds": 0.0183092,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "flat",
+      "workers": 4,
+      "cpus": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 391.5848417507758,
+      "index_bytes": 7545728,
+      "build_seconds": 0.0015732,
+      "peak_working_set": 24231936,
+      "samples": [
+        {
+          "seconds": 0.0102149,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "flat",
+      "workers": 8,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 703.0247640473136,
+      "index_bytes": 7545728,
+      "build_seconds": 0.0015732,
+      "peak_working_set": 24313856,
+      "samples": [
+        {
+          "seconds": 0.0056897,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "flat",
+      "workers": 16,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 772.7378100610463,
+      "index_bytes": 7545728,
+      "build_seconds": 0.0015732,
+      "peak_working_set": 24489984,
+      "samples": [
+        {
+          "seconds": 0.0051764,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "flat",
+      "workers": 32,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31
+      ],
+      "modes": [
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 679.1863347709443,
+      "index_bytes": 7545728,
+      "build_seconds": 0.0015732,
+      "peak_working_set": 24788992,
+      "samples": [
+        {
+          "seconds": 0.0058894,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "flat",
+      "workers": 1,
+      "cpus": [
+        0
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 94.36877903314468,
+      "index_bytes": 8345728,
+      "build_seconds": 0.0052698,
+      "peak_working_set": 45572096,
+      "samples": [
+        {
+          "seconds": 0.0423869,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "flat",
+      "workers": 2,
+      "cpus": [
+        0,
+        2
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 205.1103237153684,
+      "index_bytes": 8345728,
+      "build_seconds": 0.0052698,
+      "peak_working_set": 45682688,
+      "samples": [
+        {
+          "seconds": 0.0195017,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "flat",
+      "workers": 4,
+      "cpus": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 383.9066339066339,
+      "index_bytes": 8345728,
+      "build_seconds": 0.0052698,
+      "peak_working_set": 45694976,
+      "samples": [
+        {
+          "seconds": 0.0104192,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "flat",
+      "workers": 8,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 587.3887632529589,
+      "index_bytes": 8345728,
+      "build_seconds": 0.0052698,
+      "peak_working_set": 45821952,
+      "samples": [
+        {
+          "seconds": 0.0068098,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "flat",
+      "workers": 16,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 618.6109092033838,
+      "index_bytes": 8345728,
+      "build_seconds": 0.0052698,
+      "peak_working_set": 46022656,
+      "samples": [
+        {
+          "seconds": 0.0064661,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "flat",
+      "workers": 32,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31
+      ],
+      "modes": [
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 548.087858483715,
+      "index_bytes": 8345728,
+      "build_seconds": 0.0052698,
+      "peak_working_set": 46075904,
+      "samples": [
+        {
+          "seconds": 0.0072981,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "packed",
+      "workers": 1,
+      "cpus": [
+        0
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 109.63469718896637,
+      "index_bytes": 6248576,
+      "build_seconds": 0.0014195,
+      "peak_working_set": 22761472,
+      "samples": [
+        {
+          "seconds": 0.0364848,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "packed",
+      "workers": 2,
+      "cpus": [
+        0,
+        2
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 227.87348464132714,
+      "index_bytes": 6248576,
+      "build_seconds": 0.0014195,
+      "peak_working_set": 22859776,
+      "samples": [
+        {
+          "seconds": 0.0175536,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "packed",
+      "workers": 4,
+      "cpus": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 422.3686433519175,
+      "index_bytes": 6248576,
+      "build_seconds": 0.0014195,
+      "peak_working_set": 22925312,
+      "samples": [
+        {
+          "seconds": 0.0094704,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "packed",
+      "workers": 8,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 734.0796476417692,
+      "index_bytes": 6248576,
+      "build_seconds": 0.0014195,
+      "peak_working_set": 22986752,
+      "samples": [
+        {
+          "seconds": 0.005449,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "packed",
+      "workers": 16,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 769.9414844471821,
+      "index_bytes": 6248576,
+      "build_seconds": 0.0014195,
+      "peak_working_set": 23203840,
+      "samples": [
+        {
+          "seconds": 0.0051952,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "packed",
+      "workers": 32,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31
+      ],
+      "modes": [
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 756.5154896546507,
+      "index_bytes": 6248576,
+      "build_seconds": 0.0014195,
+      "peak_working_set": 23580672,
+      "samples": [
+        {
+          "seconds": 0.0052874,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "packed",
+      "workers": 1,
+      "cpus": [
+        0
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 93.05744901615012,
+      "index_bytes": 7048576,
+      "build_seconds": 0.0051475,
+      "peak_working_set": 44244992,
+      "samples": [
+        {
+          "seconds": 0.0429842,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "packed",
+      "workers": 2,
+      "cpus": [
+        0,
+        2
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 204.52825557850818,
+      "index_bytes": 7048576,
+      "build_seconds": 0.0051475,
+      "peak_working_set": 44355584,
+      "samples": [
+        {
+          "seconds": 0.0195572,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "packed",
+      "workers": 4,
+      "cpus": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 397.55898781481704,
+      "index_bytes": 7048576,
+      "build_seconds": 0.0051475,
+      "peak_working_set": 44380160,
+      "samples": [
+        {
+          "seconds": 0.0100614,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "packed",
+      "workers": 8,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 558.6436133068909,
+      "index_bytes": 7048576,
+      "build_seconds": 0.0051475,
+      "peak_working_set": 44507136,
+      "samples": [
+        {
+          "seconds": 0.0071602,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "packed",
+      "workers": 16,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 666.3334999167083,
+      "index_bytes": 7048576,
+      "build_seconds": 0.0051475,
+      "peak_working_set": 44707840,
+      "samples": [
+        {
+          "seconds": 0.006003,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "packed",
+      "workers": 32,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31
+      ],
+      "modes": [
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 544.6178144487106,
+      "index_bytes": 7048576,
+      "build_seconds": 0.0051475,
+      "peak_working_set": 44773376,
+      "samples": [
+        {
+          "seconds": 0.0073446,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "cpp",
+      "layout": "packed",
+      "workers": 1,
+      "cpus": [
+        0
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 119.84156944519344,
+      "index_bytes": 7048576,
+      "build_seconds": 0.0011544,
+      "peak_working_set": 23928832,
+      "samples": [
+        {
+          "seconds": 0.0333774,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "cpp",
+      "layout": "packed",
+      "workers": 2,
+      "cpus": [
+        0,
+        2
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 242.7596921807103,
+      "index_bytes": 7048576,
+      "build_seconds": 0.0011544,
+      "peak_working_set": 24076288,
+      "samples": [
+        {
+          "seconds": 0.0164772,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "cpp",
+      "layout": "packed",
+      "workers": 4,
+      "cpus": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 453.9058599246516,
+      "index_bytes": 7048576,
+      "build_seconds": 0.0011544,
+      "peak_working_set": 24125440,
+      "samples": [
+        {
+          "seconds": 0.0088124,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "cpp",
+      "layout": "packed",
+      "workers": 8,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 801.2981029267414,
+      "index_bytes": 7048576,
+      "build_seconds": 0.0011544,
+      "peak_working_set": 24219648,
+      "samples": [
+        {
+          "seconds": 0.0049919,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "cpp",
+      "layout": "packed",
+      "workers": 16,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 857.4858514834505,
+      "index_bytes": 7048576,
+      "build_seconds": 0.0011544,
+      "peak_working_set": 24444928,
+      "samples": [
+        {
+          "seconds": 0.0046648,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "cpp",
+      "layout": "packed",
+      "workers": 32,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31
+      ],
+      "modes": [
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 694.4444444444445,
+      "index_bytes": 7048576,
+      "build_seconds": 0.0011544,
+      "peak_working_set": 24662016,
+      "samples": [
+        {
+          "seconds": 0.00576,
+          "hits": 186,
+          "candidates": 238,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "compact",
+      "workers": 1,
+      "cpus": [
+        0
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 148.34539257753826,
+      "index_bytes": 60555944,
+      "build_seconds": 0.0627613,
+      "peak_working_set": 143253504,
+      "samples": [
+        {
+          "seconds": 0.0269641,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "compact",
+      "workers": 2,
+      "cpus": [
+        0,
+        2
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 311.5847198853368,
+      "index_bytes": 60555944,
+      "build_seconds": 0.0627613,
+      "peak_working_set": 143360000,
+      "samples": [
+        {
+          "seconds": 0.0128376,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "compact",
+      "workers": 4,
+      "cpus": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 584.8551752372318,
+      "index_bytes": 60555944,
+      "build_seconds": 0.0627613,
+      "peak_working_set": 143372288,
+      "samples": [
+        {
+          "seconds": 0.0068393,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "compact",
+      "workers": 8,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 751.0326699211415,
+      "index_bytes": 60555944,
+      "build_seconds": 0.0627613,
+      "peak_working_set": 143441920,
+      "samples": [
+        {
+          "seconds": 0.005326,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "compact",
+      "workers": 16,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 816.5264962848045,
+      "index_bytes": 60555944,
+      "build_seconds": 0.0627613,
+      "peak_working_set": 143601664,
+      "samples": [
+        {
+          "seconds": 0.0048988,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "compact",
+      "workers": 32,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31
+      ],
+      "modes": [
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 581.8266447511965,
+      "index_bytes": 60555944,
+      "build_seconds": 0.0627613,
+      "peak_working_set": 143687680,
+      "samples": [
+        {
+          "seconds": 0.0068749,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "cpp",
+      "layout": "compact",
+      "workers": 1,
+      "cpus": [
+        0
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 156.4070179828969,
+      "index_bytes": 60555944,
+      "build_seconds": 0.0508951,
+      "peak_working_set": 112394240,
+      "samples": [
+        {
+          "seconds": 0.0255743,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "cpp",
+      "layout": "compact",
+      "workers": 2,
+      "cpus": [
+        0,
+        2
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 297.1083925693191,
+      "index_bytes": 60555944,
+      "build_seconds": 0.0508951,
+      "peak_working_set": 112394240,
+      "samples": [
+        {
+          "seconds": 0.0134631,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "cpp",
+      "layout": "compact",
+      "workers": 4,
+      "cpus": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 605.0887967809276,
+      "index_bytes": 60555944,
+      "build_seconds": 0.0508951,
+      "peak_working_set": 112394240,
+      "samples": [
+        {
+          "seconds": 0.0066106,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "cpp",
+      "layout": "compact",
+      "workers": 8,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 792.2047056959518,
+      "index_bytes": 60555944,
+      "build_seconds": 0.0508951,
+      "peak_working_set": 112394240,
+      "samples": [
+        {
+          "seconds": 0.0050492,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "cpp",
+      "layout": "compact",
+      "workers": 16,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 971.4160817932341,
+      "index_bytes": 60555944,
+      "build_seconds": 0.0508951,
+      "peak_working_set": 112394240,
+      "samples": [
+        {
+          "seconds": 0.0041177,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "cpp",
+      "layout": "compact",
+      "workers": 32,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31
+      ],
+      "modes": [
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 740.7407407407406,
+      "index_bytes": 60555944,
+      "build_seconds": 0.0508951,
+      "peak_working_set": 112394240,
+      "samples": [
+        {
+          "seconds": 0.0054,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "compact",
+      "workers": 1,
+      "cpus": [
+        0
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 148.555851429293,
+      "index_bytes": 60555944,
+      "build_seconds": 0.0527586,
+      "peak_working_set": 148295680,
+      "samples": [
+        {
+          "seconds": 0.0269259,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "compact",
+      "workers": 2,
+      "cpus": [
+        0,
+        2
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 302.50321409664974,
+      "index_bytes": 60555944,
+      "build_seconds": 0.0527586,
+      "peak_working_set": 148295680,
+      "samples": [
+        {
+          "seconds": 0.013223,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "compact",
+      "workers": 4,
+      "cpus": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 548.2230719679837,
+      "index_bytes": 60555944,
+      "build_seconds": 0.0527586,
+      "peak_working_set": 148295680,
+      "samples": [
+        {
+          "seconds": 0.0072963,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "compact",
+      "workers": 8,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 839.824476684373,
+      "index_bytes": 60555944,
+      "build_seconds": 0.0527586,
+      "peak_working_set": 148295680,
+      "samples": [
+        {
+          "seconds": 0.0047629,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "compact",
+      "workers": 16,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 936.6146065047885,
+      "index_bytes": 60555944,
+      "build_seconds": 0.0527586,
+      "peak_working_set": 148295680,
+      "samples": [
+        {
+          "seconds": 0.0042707,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "compact",
+      "workers": 32,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31
+      ],
+      "modes": [
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 718.6102078580027,
+      "index_bytes": 60555944,
+      "build_seconds": 0.0527586,
+      "peak_working_set": 148295680,
+      "samples": [
+        {
+          "seconds": 0.0055663,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "cpp",
+      "layout": "dense",
+      "workers": 1,
+      "cpus": [
+        0
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 84.3670049080505,
+      "index_bytes": 789342888,
+      "build_seconds": 0.177269,
+      "peak_working_set": 889085952,
+      "samples": [
+        {
+          "seconds": 0.0474119,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "cpp",
+      "layout": "dense",
+      "workers": 2,
+      "cpus": [
+        0,
+        2
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 197.24157655192136,
+      "index_bytes": 789342888,
+      "build_seconds": 0.177269,
+      "peak_working_set": 889085952,
+      "samples": [
+        {
+          "seconds": 0.0202797,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "cpp",
+      "layout": "dense",
+      "workers": 4,
+      "cpus": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 383.52381682902507,
+      "index_bytes": 789342888,
+      "build_seconds": 0.177269,
+      "peak_working_set": 889085952,
+      "samples": [
+        {
+          "seconds": 0.0104296,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "cpp",
+      "layout": "dense",
+      "workers": 8,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 711.997152011392,
+      "index_bytes": 789342888,
+      "build_seconds": 0.177269,
+      "peak_working_set": 889085952,
+      "samples": [
+        {
+          "seconds": 0.005618,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "cpp",
+      "layout": "dense",
+      "workers": 16,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 660.3929337956084,
+      "index_bytes": 789342888,
+      "build_seconds": 0.177269,
+      "peak_working_set": 889085952,
+      "samples": [
+        {
+          "seconds": 0.006057,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "cpp",
+      "layout": "dense",
+      "workers": 32,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31
+      ],
+      "modes": [
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 653.6374926465782,
+      "index_bytes": 789342888,
+      "build_seconds": 0.177269,
+      "peak_working_set": 889085952,
+      "samples": [
+        {
+          "seconds": 0.0061196,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "dense",
+      "workers": 1,
+      "cpus": [
+        0
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 68.60169171771776,
+      "index_bytes": 789342888,
+      "build_seconds": 0.1635302,
+      "peak_working_set": 924893184,
+      "samples": [
+        {
+          "seconds": 0.0583076,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "dense",
+      "workers": 2,
+      "cpus": [
+        0,
+        2
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 180.5665274799684,
+      "index_bytes": 789342888,
+      "build_seconds": 0.1635302,
+      "peak_working_set": 924893184,
+      "samples": [
+        {
+          "seconds": 0.0221525,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "dense",
+      "workers": 4,
+      "cpus": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 413.048192397848,
+      "index_bytes": 789342888,
+      "build_seconds": 0.1635302,
+      "peak_working_set": 924893184,
+      "samples": [
+        {
+          "seconds": 0.0096841,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "dense",
+      "workers": 8,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 724.9791568492406,
+      "index_bytes": 789342888,
+      "build_seconds": 0.1635302,
+      "peak_working_set": 924893184,
+      "samples": [
+        {
+          "seconds": 0.0055174,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "dense",
+      "workers": 16,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 646.7050378322447,
+      "index_bytes": 789342888,
+      "build_seconds": 0.1635302,
+      "peak_working_set": 924893184,
+      "samples": [
+        {
+          "seconds": 0.0061852,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "rust",
+      "layout": "dense",
+      "workers": 32,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31
+      ],
+      "modes": [
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 677.2085463718553,
+      "index_bytes": 789342888,
+      "build_seconds": 0.1635302,
+      "peak_working_set": 924893184,
+      "samples": [
+        {
+          "seconds": 0.0059066,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "dense",
+      "workers": 1,
+      "cpus": [
+        0
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 83.90317573520157,
+      "index_bytes": 789342888,
+      "build_seconds": 0.1667316,
+      "peak_working_set": 920043520,
+      "samples": [
+        {
+          "seconds": 0.047674,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "dense",
+      "workers": 2,
+      "cpus": [
+        0,
+        2
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 140.37008573102986,
+      "index_bytes": 789342888,
+      "build_seconds": 0.1667316,
+      "peak_working_set": 920145920,
+      "samples": [
+        {
+          "seconds": 0.0284961,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "dense",
+      "workers": 4,
+      "cpus": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 307.7017754392443,
+      "index_bytes": 789342888,
+      "build_seconds": 0.1667316,
+      "peak_working_set": 920154112,
+      "samples": [
+        {
+          "seconds": 0.0129996,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "dense",
+      "workers": 8,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 426.9809246271922,
+      "index_bytes": 789342888,
+      "build_seconds": 0.1667316,
+      "peak_working_set": 920219648,
+      "samples": [
+        {
+          "seconds": 0.0093681,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "dense",
+      "workers": 16,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "modes": [
+        "cores",
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 593.128605109803,
+      "index_bytes": 789342888,
+      "build_seconds": 0.1667316,
+      "peak_working_set": 920555520,
+      "samples": [
+        {
+          "seconds": 0.0067439,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    },
+    {
+      "language": "csharp",
+      "layout": "dense",
+      "workers": 32,
+      "cpus": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31
+      ],
+      "modes": [
+        "threads"
+      ],
+      "block": 0,
+      "median_mib_s": 539.2143646706749,
+      "index_bytes": 789342888,
+      "build_seconds": 0.1667316,
+      "peak_working_set": 920604672,
+      "samples": [
+        {
+          "seconds": 0.0074182,
+          "hits": 186,
+          "candidates": 0,
+          "checksum": 381581966174359
+        }
+      ],
+      "warmups": []
+    }
+  ],
+  "errors": {},
+  "physical_first": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28,
+    30
+  ],
+  "logical_cpus": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28,
+    30,
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23,
+    25,
+    27,
+    29,
+    31
+  ]
+}

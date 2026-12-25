@@ -63,7 +63,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Portable benchmark exited $LASTEXITCODE" }
           $r = Get-Content .\dist\smoke-results\avx2.json -Raw | ConvertFrom-Json
           if (-not $r.completed -or $r.measured -lt 5 -or $r.skipped -ne 0) { throw 'Smoke results incomplete' }
-          if ((@($r.results | Where-Object status -eq 'ok' | ForEach-Object { $_.plan.algorithm } | Sort-Object -Unique)).Count -ne 4) { throw 'Not all algorithms tested' }
+          if (@($r.results | Where-Object { $_.plan.algorithm -ne 'wm' }).Count -ne 0) { throw 'Unexpected algorithm' }
+          $t = Get-Content .\dist\smoke-results\avx2-tuning-1000.json -Raw | ConvertFrom-Json
+          if ($t.strategy -ne 'successive-halving-v2' -or $t.cache_hit -or $t.candidate_combinations -lt 1) { throw 'Tuner did not execute' }
           if (@($r.results | Where-Object { $_.hits -ne 64 }).Count -ne 0) { throw 'Incorrect match count' }
           $csv = Import-Csv .\dist\smoke-results\avx2.csv
           if (@($csv).Count -ne $r.measured) { throw 'CSV rows incomplete' }
@@ -87,3 +89,28 @@ jobs:
           name: windows-smoke-results
           path: smoke-results/*
           if-no-files-found: error
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: scanner-benchmark-windows-x64
+          path: package
+      - name: Publish verified archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          (cd package && sha256sum -c SHA256SUMS.txt && zip -q -r ../scanner-benchmark-windows-x64.zip .)
+          unzip -tq scanner-benchmark-windows-x64.zip
+          TAG="windows-benchmark-${GITHUB_SHA:0:7}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "Portable WM benchmark - adaptive tuner" --notes "Physical-core default, persistent worker pool, successive halving, cache. Extract the whole archive and run run-benchmark.cmd."
+          fi
+          gh release upload "$TAG" scanner-benchmark-windows-x64.zip --clobber
+          gh release view "$TAG" --json url,assets

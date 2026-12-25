@@ -1,4 +1,5 @@
 #include "core/algorithm.hpp"
+#include "core/executor.hpp"
 #include "io/registry.hpp"
 #include "tuning/tuner.hpp"
 #include <chrono>
@@ -32,11 +33,18 @@ int main(int argc,char**argv){
         auto data=file(opts.input);auto t=std::chrono::steady_clock::now();
         RegistryReader reader(std::cin);auto algo=make_algorithm(p,reader);
         auto build=std::chrono::duration<double>(std::chrono::steady_clock::now()-t).count();
-        if(opts.cursor_auto)tune_cursors(*algo,p,data,std::cerr);
+        Executor pool(p.cpus.size());
+        if(opts.cursor_auto)tune_cursors(*algo,p,data,std::cerr,pool);
         std::cout<<"plan "<<p.json()<<"\n"<<std::setprecision(12)<<"index "<<build<<" "<<algo->index_bytes()<<"\n"<<std::flush;
         for(int i=-opts.warmup;i<opts.repeats;i++){
-            auto a=std::chrono::steady_clock::now();auto r=execute(*algo,data,p.cpus.size());
-            auto seconds=std::chrono::duration<double>(std::chrono::steady_clock::now()-a).count();
+            auto a=std::chrono::steady_clock::now();auto r=pool.run(*algo,data);
+            std::size_t passes=1;double seconds=std::chrono::duration<double>(std::chrono::steady_clock::now()-a).count();
+            while(!data.empty()&&seconds<double(opts.sample_min_ms)/1000){
+                auto other=pool.run(*algo,data);
+                if(other.hits!=r.hits||other.checksum!=r.checksum)throw std::runtime_error("repeat correctness mismatch");
+                ++passes;seconds=std::chrono::duration<double>(std::chrono::steady_clock::now()-a).count();
+            }
+            seconds/=passes;
             std::cout<<(i<0?"warmup":"sample")<<" "<<seconds<<" "<<r.candidates<<" "<<r.hits<<" "<<r.checksum<<"\n";
         }
         if(opts.diagnostics){

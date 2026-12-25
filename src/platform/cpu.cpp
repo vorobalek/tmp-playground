@@ -4,8 +4,17 @@
 #include <map>
 #include <stdexcept>
 #include <thread>
+#include <array>
+#include <cstring>
+#if defined(__GNUC__) && (defined(__x86_64__) || defined(__i386__))
+#include <cpuid.h>
+#elif defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
+#include <intrin.h>
+#endif
 #ifdef _WIN32
+#ifndef NOMINMAX
 #define NOMINMAX
+#endif
 #include <windows.h>
 #else
 #include <sched.h>
@@ -13,9 +22,23 @@
 #include <fstream>
 #endif
 namespace scan {
+namespace {
+std::string read_cpu_model(){
+    std::array<char,49> name{};
+#if defined(__GNUC__) && (defined(__x86_64__) || defined(__i386__))
+    if(__get_cpuid_max(0x80000000,nullptr)>=0x80000004)
+        for(unsigned i=0;i<3;++i){unsigned a,b,c,d;__cpuid(0x80000002+i,a,b,c,d);unsigned words[]={a,b,c,d};std::memcpy(name.data()+16*i,words,16);}
+#elif defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
+    int r[4];__cpuid(r,0x80000000);if(static_cast<unsigned>(r[0])>=0x80000004)
+        for(int i=0;i<3;++i){__cpuid(r,0x80000002+i);std::memcpy(name.data()+16*i,r,16);}
+#endif
+    std::string s(name.data());return s.empty()?"unknown":s;
+}
+}
+
 #ifdef _WIN32
 Host Host::discover(){
-    Host h;
+    Host h;h.cpu_model=read_cpu_model();
     if(GetActiveProcessorGroupCount()!=1)throw std::runtime_error("Windows >1 processor group not supported");
     DWORD_PTR mask=0,system=0;if(!GetProcessAffinityMask(GetCurrentProcess(),&mask,&system))throw std::runtime_error("GetProcessAffinityMask failed");
     DWORD size=0;GetLogicalProcessorInformationEx(RelationAll,nullptr,&size);
@@ -53,15 +76,23 @@ std::string read(const std::filesystem::path& p){std::ifstream f(p);std::string 
 std::size_t size_bytes(std::string s){if(s.empty())return 0;char c=s.back();std::size_t mul=c=='K'?1024:c=='M'?1024*1024:1;if(mul!=1)s.pop_back();try{return std::stoull(s)*mul;}catch(...){return 0;}}
 }
 Host Host::discover(){
-    Host h;cpu_set_t allowed;CPU_ZERO(&allowed);
+    Host h;h.cpu_model=read_cpu_model();cpu_set_t allowed;CPU_ZERO(&allowed);
     if(sched_getaffinity(0,sizeof(allowed),&allowed))throw std::runtime_error("sched_getaffinity failed");
-    std::map<std::string,std::vector<int>> groups;bool known=true;
+    std::map<std::string,std::vector<int>> groups,l3_groups;bool known=true;
     std::vector<int> visible;
     for(int c=0;c<CPU_SETSIZE;c++)if(CPU_ISSET(c,&allowed)){
         visible.push_back(c);auto root=std::filesystem::path("/sys/devices/system/cpu")/("cpu"+std::to_string(c));
         auto pkg=read(root/"topology/physical_package_id"),core=read(root/"topology/core_id");
         if(pkg.empty()||core.empty()){known=false;groups["unknown/"+std::to_string(c)].push_back(c);}
         else groups[pkg+"/"+core].push_back(c);
+        {
+            std::error_code ec;
+            for(auto const& e:std::filesystem::directory_iterator(root/"cache",ec)){
+                if(read(e.path()/"level")!="3"||read(e.path()/"type")=="Instruction")continue;
+                auto share=read(e.path()/"shared_cpu_list");if(!share.empty())l3_groups[share].push_back(c);
+                break;
+            }
+        }
         if(visible.size()==1){
             std::error_code ec;
             for(auto const& e:std::filesystem::directory_iterator(root/"cache",ec)){
@@ -72,6 +103,7 @@ Host Host::discover(){
             }
         }
     }
+    for(auto& [key,cpus]:l3_groups)h.l3_groups.push_back(std::move(cpus));
     h.topology_known=known&&!visible.empty();std::vector<int> siblings;
     for(auto& g:groups){h.cores.push_back(g.second.front());siblings.insert(siblings.end(),g.second.begin()+1,g.second.end());}
     std::sort(h.cores.begin(),h.cores.end());std::sort(siblings.begin(),siblings.end());

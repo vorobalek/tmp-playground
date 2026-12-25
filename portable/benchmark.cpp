@@ -1,4 +1,5 @@
 #include "core/algorithm.hpp"
+#include "core/executor.hpp"
 #include "io/registry.hpp"
 #include "tuning/synthetic.hpp"
 #include "tuning/tuner.hpp"
@@ -11,6 +12,7 @@
 #include <iostream>
 #include <map>
 #include <numeric>
+#include <random>
 #include <set>
 #include <sstream>
 #include <stdexcept>
@@ -49,18 +51,18 @@ struct Settings{
     std::filesystem::path output="results";
     std::vector<std::size_t> sizes{10000,100000,1000000},cursors{1,2,4,8,16,32};
     std::set<std::string> profiles;
-    std::size_t mib=128, repeats=3,warmup=1,max_workers=0,mem=2048,tune_mib=16,tune_trials=20,tune_repeats=3;
-    bool help=false,scale=true,autotune=true;
+    std::size_t mib=128, repeats=3,warmup=1,max_workers=0,mem=2048,tune_mib=128,tune_trials=24,tune_repeats=5,tune_min_ms=200,sample_min_ms=100;
+    bool help=false,scale=true,autotune=true,cache=true;
     static Settings parse(int argc,char** argv){
         Settings s;
         for(int i=1;i<argc;++i)if(std::string_view(argv[i])=="--mode"){
             if(++i==argc)throw std::runtime_error("missing mode");s.mode=argv[i];
         }
-        if(s.mode=="quick"){s.sizes={10000,100000};s.mib=32;s.repeats=2;s.cursors={1,4,8,16};s.tune_mib=8;s.tune_trials=12;}
-        else if(s.mode=="smoke"){s.sizes={1000};s.mib=1;s.repeats=1;s.warmup=0;s.cursors={1,2};s.max_workers=2;s.tune_mib=1;s.tune_trials=3;s.tune_repeats=1;}
+        if(s.mode=="quick"){s.sizes={10000,100000};s.mib=32;s.repeats=2;s.cursors={1,4,8,16};s.tune_mib=32;s.tune_trials=12;s.tune_min_ms=50;s.tune_repeats=3;s.sample_min_ms=20;}
+        else if(s.mode=="smoke"){s.sizes={1000};s.mib=1;s.repeats=1;s.warmup=0;s.cursors={1,2};s.max_workers=2;s.tune_mib=1;s.tune_trials=3;s.tune_repeats=1;s.tune_min_ms=1;s.sample_min_ms=1;}
         else if(s.mode!="full")throw std::runtime_error("mode must be full, quick or smoke");
         for(int i=1;i<argc;++i){
-            std::string k=argv[i];if(k=="--help"){s.help=true;continue;}if(k=="--no-scale"){s.scale=false;continue;}if(k=="--no-autotune"){s.autotune=false;continue;}
+            std::string k=argv[i];if(k=="--help"){s.help=true;continue;}if(k=="--no-tune-cache"){s.cache=false;continue;}if(k=="--no-scale"){s.scale=false;continue;}if(k=="--no-autotune"){s.autotune=false;continue;}
             if(++i==argc)throw std::runtime_error("missing value "+k);std::string v=argv[i];
             if(k=="--mode")continue;
             if(k=="--sizes")s.sizes=list(v,1,1000000);
@@ -72,7 +74,9 @@ struct Settings{
             else if(k=="--max-workers")s.max_workers=num(v,0,64);
             else if(k=="--memory-limit-mib")s.mem=num(v,64,32768);
             else if(k=="--tune-mib")s.tune_mib=num(v,1,256);
-            else if(k=="--tune-trials")s.tune_trials=num(v,1,64);
+            else if(k=="--tune-trials")s.tune_trials=num(v,1,128);
+            else if(k=="--sample-min-ms")s.sample_min_ms=num(v,0,2000);
+            else if(k=="--tune-min-ms")s.tune_min_ms=num(v,1,2000);
             else if(k=="--tune-repeats")s.tune_repeats=num(v,1,15);
             else if(k=="--output")s.output=std::filesystem::path(v);
             else throw std::runtime_error("unknown benchmark option "+k);
@@ -95,12 +99,12 @@ struct Profile{std::string name;Options o;};
 std::vector<Profile> profiles(Options o){
     std::vector<Profile> result;
     auto add=[&](std::string name,Options p){result.push_back({std::move(name),std::move(p)});};
-    add("rk-auto",o);auto p=o;p.index_layout="bitmap";add("rk-bitmap",p);p=o;p.index_layout="flat";add("rk-flat",p);p=o;p.target_load=.40;add("rk-compact",p);
-    p=o;p.algorithm="rk-filter";add("rkf-auto",p);p.index_layout="bitmap";add("rkf-bitmap",p);p.index_layout="packed";p.filter_probes=2;add("rkf-2",p);p.filter_probes=4;add("rkf-4",p);
-    p=o;p.algorithm="wm";add("wm-auto",p);p.index_layout="bitmap";add("wm-bitmap",p);
-    p.index_layout="packed";p.wm_block=4;add("wm-q4",p);p.wm_block=6;add("wm-q6",p);
-    p.index_layout="bitmap";p.wm_block=4;p.wm_bits=8;add("wm8",p);p.wm_bits=4;add("wm4",p);p.l3_percent=32;add("wm4-small",p);p.l3_percent=65;p.wm_bits=2;add("wm2",p);p.wm_probes=2;add("wm2-2",p);p.wm_probes=1;p.wm_bits=1;add("wm-bloom",p);p.wm_probes=2;add("wm-bloom-2",p);
-    p=o;p.algorithm="ac";add("ac-compact",p);p.ac_layout="dense";add("ac-dense",p);
+    auto p=o;add("wm2",p);
+    p.index_layout="packed";add("wm-packed",p);p.index_layout="flat";add("wm-flat",p);
+    p=o;p.wm_block=5;add("wm-q5",p);p.wm_block=6;add("wm-q6",p);
+    p=o;p.wm_bits=8;add("wm8",p);p.wm_bits=4;add("wm4",p);p.l3_percent=32;add("wm4-small",p);
+    p=o;p.wm_probes=2;add("wm2-2",p);p.wm_probes=1;p.wm_bits=1;add("wm-bloom",p);p.wm_probes=2;add("wm-bloom-2",p);
+    p=o;p.anchor=24;add("wm-anchor24",p);p.anchor=32;add("wm-anchor32",p);
     return result;
 }
 struct Placement{
@@ -151,7 +155,7 @@ public:
         path_=s.output/(std::string(BENCH_VARIANT)+".json");
         json_.open(path_,std::ios::trunc);csv_.open(s.output/(std::string(BENCH_VARIANT)+".csv"),std::ios::trunc);
         if(!json_||!csv_)throw std::runtime_error("cannot open result files");
-        json_<<std::setprecision(12)<<"{\"variant\":"<<quote(BENCH_VARIANT)<<",\"compiler\":"<<quote(__VERSION__)<<",\"mode\":"<<quote(s.mode)<<",\"corpus_mib\":"<<s.mib<<",\"repeats\":"<<s.repeats<<",\"cores\":"<<array(host.cores)<<",\"logical\":"<<array(host.logical)<<",\"l2_bytes\":"<<host.l2<<",\"l3_bytes_per_group\":"<<host.l3<<",\"l3_groups\":[";
+        json_<<std::setprecision(12)<<"{\"variant\":"<<quote(BENCH_VARIANT)<<",\"compiler\":"<<quote(__VERSION__)<<",\"mode\":"<<quote(s.mode)<<",\"corpus_mib\":"<<s.mib<<",\"sample_min_ms\":"<<s.sample_min_ms<<",\"repeats\":"<<s.repeats<<",\"cores\":"<<array(host.cores)<<",\"logical\":"<<array(host.logical)<<",\"l2_bytes\":"<<host.l2<<",\"l3_bytes_per_group\":"<<host.l3<<",\"l3_groups\":[";
         for(std::size_t i=0;i<host.l3_groups.size();++i){if(i)json_<<',';json_<<array(host.l3_groups[i]);}
         json_<<"],\"results\":[\n";
         csv_<<"variant,count,stage,profile,algorithm,placement,ht,workers,cpus,cursors,anchor,q,bits,probes,slots,wm_slots,index_bytes,registry_seconds,build_seconds,median_mib_s,min_mib_s,max_mib_s,hits,checksum,working_set_bytes,private_bytes,process_peak_working_set_bytes,status,error\n";
@@ -184,16 +188,21 @@ class Suite{
     Plan with_placement(Plan p,const Placement& pl){p.cpus=pl.cpus;p.opts.ht=pl.ht;p.opts.core_limit=p.cpus.size();return p;}
     Measurement scan_case(const Profile& p,Plan q,const SyntheticCatalog& catalog,ISearchAlgorithm& algo,double build,double reg,const std::string& stage,const std::string& placement,double tune){
         host_.apply(q.cpus);
-        if(q.opts.algorithm=="wm")dynamic_cast<WuManberAlgorithm&>(algo).set_cursors(q.opts.cursors_per_thread);
+        Executor pool(q.cpus.size());
+        dynamic_cast<WuManberAlgorithm&>(algo).set_cursors(q.opts.cursors_per_thread);
         auto expected=catalog.expected();Result r;std::vector<double> seconds;
         for(int i=-int(s_.warmup);i<int(s_.repeats);++i){
-            auto started=Clock::now();r=execute(algo,catalog.data(),q.cpus.size());auto sec=elapsed(started);
-            if(r.hits!=expected.hits||r.checksum!=expected.checksum)throw std::runtime_error("independent expected hit/checksum mismatch: "+p.name);
-            if(i>=0)seconds.push_back(std::max(sec,1e-9));
+            auto started=Clock::now();std::size_t passes=0;double sec=0;
+            do{
+                r=pool.run(algo,catalog.data());
+                if(r.hits!=expected.hits||r.checksum!=expected.checksum)throw std::runtime_error("independent expected hit/checksum mismatch: "+p.name);
+                ++passes;sec=elapsed(started);
+            }while(sec<double(s_.sample_min_ms)/1000);
+            if(i>=0)seconds.push_back(std::max(sec/double(passes),1e-9));
         }
         auto sorted=seconds;std::sort(sorted.begin(),sorted.end());auto n=sorted.size();
         double median=n%2?sorted[n/2]:(sorted[n/2-1]+sorted[n/2])/2;
-        q.opts.tune_mib=s_.mib;
+        q.opts.tune_mib=s_.mib;q.opts.sample_min_ms=s_.sample_min_ms;
         Measurement m{q,double(s_.mib)/median,build,reg,algo.index_bytes()};
         report_.record(p,stage,placement,m,seconds,r,memory(),tune);
         return m;
@@ -209,7 +218,8 @@ class Suite{
     }
     void candidate(const Profile& p, Plan q,const SyntheticCatalog& catalog,const std::string& stage,double tune=0){
         build(p,q,catalog,stage,[&](ISearchAlgorithm& algo,double bt,double rt){
-            auto cursors=q.opts.algorithm=="wm"&&stage=="profile"?s_.cursors:std::vector<std::size_t>{q.opts.cursors_per_thread};
+            auto cursors=stage=="profile"?s_.cursors:std::vector<std::size_t>{q.opts.cursors_per_thread};
+            std::mt19937 rng(9950);std::shuffle(cursors.begin(),cursors.end(),rng);
             for(auto c:cursors){
                 q.opts.cursors_per_thread=c;auto m=scan_case(p,q,catalog,algo,bt,rt,stage,"default",tune);
                 auto it=best_.find(q.opts.algorithm);
@@ -226,17 +236,17 @@ public:
             host_.apply(host_.logical);
             std::cout<<"Generating "<<count<<" synthetic secrets and "<<s_.mib<<" MiB holdout..."<<std::endl;
             SyntheticCatalog catalog(base,934785,true);
-            auto ps=profiles(base);
+            auto ps=profiles(base);std::mt19937 rng(9950);std::shuffle(ps.begin(),ps.end(),rng);
             for(const auto& requested:s_.profiles)if(std::none_of(ps.begin(),ps.end(),[&](auto& p){return p.name==requested;})&&requested!="wm-full-auto")throw std::runtime_error("unknown profile "+requested);
             for(auto p:ps){
                 if(!s_.profiles.empty()&&!s_.profiles.contains(p.name))continue;
-                if(s_.mode=="smoke"&&s_.profiles.empty()&&p.name!="rk-auto"&&p.name!="rkf-auto"&&p.name!="wm2"&&p.name!="ac-compact"&&p.name!="ac-dense")continue;
+                if(s_.mode=="smoke"&&s_.profiles.empty()&&p.name!="wm2"&&p.name!="wm4"&&p.name!="wm-bloom")continue;
                 Plan q;
                 try{q=Plan::resolve(p.o,host_);}catch(const std::exception& e){if(!memory_skip(e))throw;report_.skipped(p,"profile",e.what());continue;}
                 candidate(p,q,catalog,"profile");
             }
             if(s_.autotune&&(s_.profiles.empty()||s_.profiles.contains("wm-full-auto"))){
-                auto o=base;o.algorithm="wm";o.tune_mib=s_.tune_mib;o.tune_trials=s_.tune_trials;o.tune_repeats=s_.tune_repeats;
+                auto o=base;o.algorithm="wm";o.tune_mib=s_.tune_mib;o.tune_trials=s_.tune_trials;o.tune_repeats=s_.tune_repeats;o.tune_min_ms=s_.tune_min_ms;o.tune_cache=(s_.output/"tuning-cache").string();o.no_tune_cache=!s_.cache;
                 std::ostringstream trace;auto start=Clock::now();auto p=calibrate(o,host_,trace);auto sec=elapsed(start);
                 std::ofstream f(s_.output/(std::string(BENCH_VARIANT)+"-tuning-"+std::to_string(count)+".json"));f<<trace.str();
                 candidate({"wm-full-auto",p.opts},p,catalog,"calibrated",sec);
@@ -259,9 +269,9 @@ int main(int argc,char**argv){
     try{
         auto s=Settings::parse(argc,argv);
         if(s.help){std::cout<<"benchmark [--mode full|quick|smoke] [--sizes 10000,100000,1000000] [--mib 128]\n"
-            "  --repeats 3 --warmup 1 --cursors 1,2,4,8,16,32 --max-workers 0 (all)\n"
+            "  --repeats 3 --warmup 1 --sample-min-ms 100 --cursors 1,2,4,8,16,32 --max-workers 0 (all)\n"
             "  --profiles NAME,NAME --memory-limit-mib 2048 --output results\n"
-            "  --tune-mib 16 --tune-trials 20 --tune-repeats 3 --no-scale --no-autotune\n";return 0;}
+            "  --tune-mib 128 --tune-trials 24 --tune-repeats 5 --tune-min-ms 200 --no-tune-cache --no-scale --no-autotune\n";return 0;}
         Suite(s,Host::discover()).run();return 0;
     }catch(const std::exception& e){std::cerr<<"benchmark: "<<e.what()<<std::endl;return 1;}
 }

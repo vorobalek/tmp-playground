@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Evaluate native synthetic calibration on a separate Python-generated corpus."""
 import argparse
+from collections import Counter
 import json
 from pathlib import Path
 import random
@@ -16,9 +17,11 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument('--size',type=int,required=True)
     p.add_argument('--mib',type=int,default=128)
-    p.add_argument('--tune-mib',type=int,default=16)
-    p.add_argument('--tune-trials',type=int,default=20)
-    p.add_argument('--tune-repeats',type=int,default=3)
+    p.add_argument('--tune-mib',type=int,default=128)
+    p.add_argument('--tune-trials',type=int,default=24)
+    p.add_argument('--tune-repeats',type=int,default=5)
+    p.add_argument('--tune-min-ms',type=int,default=200)
+    p.add_argument('--sample-min-ms',type=int,default=100)
     p.add_argument('--workers',type=int,default=4)
     p.add_argument('--skip-build',action='store_true')
     p.add_argument('--output',type=Path,default=Path('results.json'))
@@ -27,9 +30,10 @@ def main():
     path=BUILD/'autotune-input.bin'
     patterns,expected=generate(path,a.size,a.mib)
     minlen=min(map(len,patterns))
-    cpu=['--core-limit',str(a.workers),'--hyperthreading','on']
+    cpu=['--core-limit',str(a.workers),'--hyperthreading','off']
     dimensions=['--secret-count',str(a.size),'--min-secret-bytes',str(minlen),*cpu]
-    budget=['--tune-mib',str(a.tune_mib),'--tune-trials',str(a.tune_trials),'--tune-repeats',str(a.tune_repeats)]
+    hist=','.join(f'{n}:{c}' for n,c in sorted(Counter(map(len,patterns)).items()))
+    budget=['--tune-mib',str(a.tune_mib),'--tune-trials',str(a.tune_trials),'--tune-repeats',str(a.tune_repeats),'--tune-min-ms',str(a.tune_min_ms),'--no-tune-cache','--secret-length-histogram',hist]
     start=time.perf_counter()
     calibration=json.loads(subprocess.check_output([str(exe),'--calibrate',*dimensions,*budget],text=True))
     elapsed=time.perf_counter()-start
@@ -40,7 +44,7 @@ def main():
     profiles={
         'baseline':prior+['--cursors-per-thread','1'],
         'prior-profile':prior+['--cursors-per-thread',str(previous_cursors)],
-        'cursor-auto':prior+['--cursors-per-thread','auto','--tune-mib',str(a.tune_mib),'--tune-repeats',str(a.tune_repeats)],
+        'cursor-auto':prior+['--cursors-per-thread','auto','--tune-mib',str(a.tune_mib),'--tune-repeats',str(a.tune_repeats),'--tune-min-ms',str(a.tune_min_ms)],
         'full-auto':calibration['args'],
     }
     entries=list(profiles.items());random.Random(9950).shuffle(entries)
@@ -49,7 +53,7 @@ def main():
         prospective=get_plan(exe,args)
         blob=registry(patterns,prospective)
         started=time.perf_counter()
-        plan,build,size,rows,diag=execute(exe,args+['--input',str(path),'--warmup','1','--repeats','3','--diagnostics'],blob)
+        plan,build,size,rows,diag=execute(exe,args+['--input',str(path),'--warmup','1','--repeats','3','--sample-min-ms',str(a.sample_min_ms),'--diagnostics'],blob)
         wall=time.perf_counter()-started
         assert len(rows)==4 and all(r['hits']==expected['hits'] and r['checksum']==expected['checksum'] for r in rows),(name,rows)
         samples=[r['seconds'] for r in rows if r['kind']=='sample']

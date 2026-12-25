@@ -4,6 +4,8 @@
 #include <limits>
 #include <random>
 #include <stdexcept>
+#include <sstream>
+#include <map>
 
 namespace scan {
 namespace {
@@ -15,7 +17,21 @@ void put(std::vector<unsigned char>& out, U value, std::size_t n) {
 }
 }
 
-std::size_t SyntheticCatalog::length(std::size_t id) const { return mixed_ ? std::min(MaxLength,length_+(id%3)*8) : length_; }
+std::vector<std::pair<std::size_t,std::size_t>> parse_length_histogram(const Options& o){
+    if(o.length_histogram.empty())return {};
+    std::map<std::size_t,std::size_t> values;
+    auto number=[](const std::string& s){if(s.empty()||s.find_first_not_of("0123456789")!=s.npos)throw std::runtime_error("invalid length histogram");return std::size_t(std::stoull(s));};
+    std::size_t total=0;std::istringstream in(o.length_histogram);std::string item;
+    while(std::getline(in,item,',')){
+        auto colon=item.find(':');if(colon==item.npos)throw std::runtime_error("invalid length histogram");
+        auto len=number(item.substr(0,colon)),n=number(item.substr(colon+1));
+        if(!len||len>255||len>o.max_secret||!n||n>o.count-total)throw std::runtime_error("invalid length histogram dimensions");
+        total+=n;values[len]+=n;
+    }
+    if(total!=o.count||values.begin()->first!=o.shortest)throw std::runtime_error("histogram must match count and declared minimum length");
+    return {values.begin(),values.end()};
+}
+std::size_t SyntheticCatalog::length(std::size_t id) const { return lengths_.empty()?(mixed_ ? std::min(max_length_,length_+(id%3)*8) : length_):lengths_[id]; }
 
 void SyntheticCatalog::token(std::size_t id, std::array<unsigned char,MaxLength>& out) const {
     U state = mix(U(id) + 0x123456789abcdef0ULL);
@@ -28,7 +44,9 @@ void SyntheticCatalog::token(std::size_t id, std::array<unsigned char,MaxLength>
 SyntheticCatalog::SyntheticCatalog(const Options& options, U corpus_seed, bool mixed_lengths)
     : count_(options.count),
       length_(std::min(options.max_secret,std::max({std::size_t(32),std::min(options.shortest,MaxLength),options.fixed("--anchor-bytes")?std::min(options.anchor,options.shortest):std::size_t(0)}))),
-      mixed_(mixed_lengths), tags_(count_), data_(options.tune_mib*1024*1024) {
+      max_length_(std::min(MaxLength,options.max_secret)), mixed_(mixed_lengths), tags_(count_), data_(options.tune_mib*1024*1024) {
+    auto hist=parse_length_histogram(options);
+    if(!hist.empty()){length_=hist.front().first;lengths_.reserve(count_);for(auto [n,c]:hist)lengths_.insert(lengths_.end(),c,static_cast<std::uint16_t>(n));std::mt19937 gen(9950);std::shuffle(lengths_.begin(),lengths_.end(),gen);}
     std::array<unsigned char,MaxLength> pattern{};
     for (std::size_t i=0;i<count_;++i) {
         token(i,pattern);
@@ -59,27 +77,12 @@ std::vector<unsigned char> SyntheticCatalog::registry(const Plan& p) const {
     if (p.opts.count!=count_||p.anchor>length_)
         throw std::runtime_error("synthetic registry plan mismatch");
     std::vector<unsigned char> out;
-    if(p.opts.algorithm=="ac"){
-        out.insert(out.end(),{'A','C','S','2'});put(out,count_,4);
-        std::array<unsigned char,MaxLength> pattern{};
-        for(std::size_t i=0;i<count_;++i){token(i,pattern);put(out,length(i),4);out.insert(out.end(),pattern.begin(),pattern.begin()+length(i));}
-        return out;
-    }
     out.reserve(128+count_*44+p.wm_bytes());
     out.insert(out.end(),{'R','K','S','3'});
     put(out,count_,4);put(out,p.anchor,4);put(out,p.opts.base,8);
     put(out,p.wm_q,4);put(out,p.wm_slots,8);put(out,p.wm_bits,4);put(out,p.wm_slots?p.opts.wm_probes:0,4);
     put(out,sizeof(fake_key)-1,4);out.insert(out.end(),fake_key,fake_key+sizeof(fake_key)-1);
 
-    if(!p.wm_slots){
-        std::array<unsigned char,MaxLength> pattern{};
-        for(std::size_t i=0;i<count_;++i){
-            token(i,pattern);U anchor=0;
-            for(std::size_t j=0;j<p.anchor;++j)anchor=anchor*p.opts.base+pattern[j];
-            put(out,anchor,8);put(out,length(i),4);out.insert(out.end(),tags_[i].begin(),tags_[i].end());
-        }
-        return out;
-    }
     const unsigned maximum=p.wm_slots?static_cast<unsigned>(p.anchor-p.wm_q+1):0;
     const unsigned bits=static_cast<unsigned>(p.wm_bits),levels=(1u<<bits)-1,per_byte=8/bits;
     std::array<unsigned,256> decode{},encode{};

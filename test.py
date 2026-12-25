@@ -6,15 +6,12 @@ from run import compile_engine,get_plan,execute,EXE
 def check(exe,path,patterns,data,extra=()):
     path.write_bytes(data);expected=reference(patterns,data)
     common=['--secret-count',str(len(patterns)),'--min-secret-bytes',str(min(map(len,patterns))),'--anchor-bytes','16','--hyperthreading','on']
-    cases=[['--algorithm','rk'],['--algorithm','rk','--index-layout','flat'],['--algorithm','rk','--index-layout','bitmap'],
-           ['--algorithm','rk-filter','--index-layout','bitmap'],['--algorithm','wm','--index-layout','bitmap'],
-           ['--algorithm','rk-filter','--filter-words','1','--filter-probes','8'],
-           ['--algorithm','rk-filter','--filter-probes','1'],
+    cases=[['--algorithm','wm','--index-layout','packed'],
+           ['--algorithm','wm','--index-layout','flat'],
+           ['--algorithm','wm','--index-layout','bitmap'],
            ['--algorithm','wm','--wm-block-bytes','5','--wm-slots','2'],
            ['--algorithm','wm','--wm-block-bytes','8'],
-           ['--algorithm','wm','--wm-block-bytes','1','--wm-shift-bits','4'],
-           ['--algorithm','ac','--ac-layout','compact'],
-           ['--algorithm','ac','--ac-layout','dense'],['--algorithm','ac','--ac-dense-depth','1']]
+           ['--algorithm','wm','--wm-block-bytes','1','--wm-shift-bits','4']]
     for bits in (1,2,4,8):
         for probes in (1,2,4):
             cases.append(['--algorithm','wm','--index-layout','bitmap','--wm-shift-bits',str(bits),
@@ -27,9 +24,9 @@ def check(exe,path,patterns,data,extra=()):
             for cursors in cursors_set:
                 args=common+mode+['--core-limit',str(workers),'--cursors-per-thread',str(cursors)]+list(extra)
                 plan=get_plan(exe,args);blob=registry(patterns,plan)
-                ret,_,_,rows,_=execute(exe,args+['--input',str(path)],blob)
-                assert ret['workers']>=1 and len(rows)==1 and ret['cursors_per_thread']==cursors
-                assert all(rows[0][k]==expected[k] for k in expected),(mode,workers,cursors,rows[0],expected)
+                ret,_,_,rows,_=execute(exe,args+['--input',str(path),'--repeats','3'],blob)
+                assert ret['workers']>=1 and len(rows)==3 and ret['cursors_per_thread']==cursors
+                assert all(row[k]==expected[k] for row in rows for k in expected),(mode,workers,cursors,rows[0],expected)
                 checks+=1
     return checks
 
@@ -51,7 +48,7 @@ def check_cursor_edges(exe,path,rng):
                           '--core-limit',str(w),'--cursors-per-thread',str(cursors),'--wm-shift-bits',str(bits),
                           '--wm-block-bytes','4','--wm-slots','16','--diagnostics']
                     plan=get_plan(exe,args);ret,_,_,rows,diag=execute(exe,args+['--input',str(path)],registry(patterns,plan))
-                    assert all(rows[0][k]==expected[k] for k in expected),(size,cursors,w,bits,rows[0],expected)
+                    assert all(row[k]==expected[k] for row in rows for k in expected),(size,cursors,w,bits,rows[0],expected)
                     assert diag['positions']==max(0,len(data)-plan['anchor_bytes']+1)
                     assert 0<=diag['zero_steps']<=diag['steps']<=diag['positions']
                     checks+=1

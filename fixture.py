@@ -15,10 +15,7 @@ def fingerprint(b,base):
     return h
 
 def registry(patterns,plan):
-    """The fingerprint-only registry contains aggregate WM shifts, never plaintext anchors.
-    AC is a separate experimental plaintext control."""
-    if plan['algorithm']=='ac':
-        return b'ACS2'+struct.pack('<I',len(patterns))+b''.join(struct.pack('<I',len(s))+s for s in patterns)
+    """The fingerprint-only registry contains aggregate WM shifts, never plaintext anchors."""
     w,base,q,slots=tuple(plan[k] for k in ['anchor_bytes','base','wm_block_bytes','wm_slots'])
     if any(len(s)<w for s in patterns):raise ValueError('shorter secret: declare minimum length in engine plan')
     bits,probes=plan['wm_shift_bits'],plan['wm_probes']

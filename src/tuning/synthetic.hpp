@@ -4,10 +4,12 @@
 #include <span>
 
 namespace scan {
+std::vector<std::pair<std::size_t,std::size_t>> parse_length_histogram(const Options& options);
 
 class SyntheticCatalog {
     static constexpr std::size_t MaxLength = 255;
-    std::size_t count_, length_;
+    std::size_t count_, length_, max_length_;
+    std::vector<std::uint16_t> lengths_;
     bool mixed_;
     Result expected_;
     std::size_t length(std::size_t id) const;

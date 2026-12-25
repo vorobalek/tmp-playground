@@ -37,7 +37,7 @@ jobs:
       - name: Benchmark synthetic inputs
         shell: bash
         run: |
-          python3 benchmark_autotune.py --size ${{ matrix.size }} --mib 128 --workers 4 --tune-mib 16 --tune-trials 20 --tune-repeats 3 --output results.json
+          python3 benchmark_autotune.py --size ${{ matrix.size }} --mib 128 --workers 4 --tune-mib 64 --tune-trials 24 --tune-repeats 5 --tune-min-ms 200 --sample-min-ms 100 --output results.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

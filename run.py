@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Benchmark orchestration only: CPU affinity, thread counts, and index selection live in C++."""
-import argparse,json,os,platform,random,statistics,subprocess,sys,time
+import argparse,hashlib,json,os,platform,random,statistics,subprocess,sys,time
 from pathlib import Path
 from fixture import generate,registry
 ROOT=Path(__file__).resolve().parent
@@ -11,6 +11,10 @@ def compile_engine(sanitize=False):
     exe=BUILD/('scanner-sanitized.exe' if os.name=='nt' else 'scanner-sanitized') if sanitize else EXE
     flags=['-O1','-g','-fsanitize=address,undefined','-fno-omit-frame-pointer'] if sanitize else ['-O3','-march=native','-DNDEBUG']
     if sanitize and os.name!='nt':flags+=['-no-pie']
+    digest=hashlib.sha256()
+    for src in sorted((ROOT/'src').rglob('*')):
+        if src.suffix in ('.cpp','.hpp'):digest.update(str(src.relative_to(ROOT)).encode());digest.update(src.read_bytes())
+    flags+=['-DSCANNER_BUILD_ID=\"'+digest.hexdigest()+'\"']
     subprocess.run(['g++','-std=c++20','-pthread','-I'+str(ROOT/'src'),*flags,*map(str,sorted((ROOT/'src').rglob('*.cpp'))),'-lcrypto','-o',str(exe)],check=True)
     return exe
 
@@ -40,27 +44,19 @@ def execute(exe,args,blob):
     return plan,float(build),int(size),rows,diag
 
 PROFILES={
-'rk-auto':['--algorithm','rk'],
-'rk-bitmap':['--algorithm','rk','--index-layout','bitmap'],
-'rkf-bitmap':['--algorithm','rk-filter','--index-layout','bitmap'],
-'wm-bitmap':['--algorithm','wm','--index-layout','bitmap'],
-'rk-compact':['--algorithm','rk','--target-load','0.40'],
-'rkf-auto':['--algorithm','rk-filter'],
-'rkf-2':['--algorithm','rk-filter','--filter-probes','2'],
-'rkf-4':['--algorithm','rk-filter','--filter-probes','4'],
-'wm-auto':['--algorithm','wm'],
-'wm-q4':['--algorithm','wm','--wm-block-bytes','4'],
- 'wm-q6':['--algorithm','wm','--wm-block-bytes','6'],
-'wm8':['--algorithm','wm','--index-layout','bitmap','--wm-block-bytes','4','--wm-shift-bits','8'],
-'wm4':['--algorithm','wm','--index-layout','bitmap','--wm-block-bytes','4','--wm-shift-bits','4'],
-'wm4-small':['--algorithm','wm','--index-layout','bitmap','--wm-block-bytes','4','--wm-shift-bits','4','--l3-budget-percent','32'],
 'wm2':['--algorithm','wm','--index-layout','bitmap','--wm-block-bytes','4','--wm-shift-bits','2'],
-'wm2-2':['--algorithm','wm','--index-layout','bitmap','--wm-block-bytes','4','--wm-shift-bits','2','--wm-probes','2'],
-'wm-bloom':['--algorithm','wm','--index-layout','bitmap','--wm-block-bytes','4','--wm-shift-bits','1'],
-'wm-bloom-2':['--algorithm','wm','--index-layout','bitmap','--wm-block-bytes','4','--wm-shift-bits','1','--wm-probes','2'],
-
-'ac-compact':['--algorithm','ac','--ac-layout','compact'],
-'ac-dense':['--algorithm','ac','--ac-layout','dense'],
+'wm-packed':['--algorithm','wm','--index-layout','packed'],
+'wm-flat':['--algorithm','wm','--index-layout','flat'],
+'wm-q5':['--algorithm','wm','--wm-block-bytes','5'],
+'wm-q6':['--algorithm','wm','--wm-block-bytes','6'],
+'wm8':['--algorithm','wm','--wm-shift-bits','8'],
+'wm4':['--algorithm','wm','--wm-shift-bits','4'],
+'wm4-small':['--algorithm','wm','--wm-shift-bits','4','--l3-budget-percent','32'],
+'wm2-2':['--algorithm','wm','--wm-probes','2'],
+'wm-bloom':['--algorithm','wm','--wm-shift-bits','1'],
+'wm-bloom-2':['--algorithm','wm','--wm-shift-bits','1','--wm-probes','2'],
+'wm-anchor24':['--algorithm','wm','--anchor-bytes','24'],
+'wm-anchor32':['--algorithm','wm','--anchor-bytes','32'],
 }
 def main():
     p=argparse.ArgumentParser()
@@ -110,7 +106,7 @@ def main():
                     args=cpu_args+PROFILES[profile]+a.engine_args
                     if cursors is not None:args+=['--cursors-per-thread',str(cursors)]
                     plan=get_plan(exe,args)
-                    key=(plan['algorithm']=='ac',plan['anchor_bytes'],plan['base'],plan['wm_block_bytes'],plan['wm_slots'],plan['wm_shift_bits'],plan['wm_probes'])
+                    key=(plan['anchor_bytes'],plan['base'],plan['wm_block_bytes'],plan['wm_slots'],plan['wm_shift_bits'],plan['wm_probes'])
                     if key not in blobs:blobs[key]=registry(patterns,plan)
                     jobs.append((profile,args,key))
         for b in range(a.blocks):

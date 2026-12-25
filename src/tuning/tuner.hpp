@@ -11,6 +11,6 @@ void tune_cursors(ISearchAlgorithm& algorithm, Plan& plan,
 
 // Full synthetic, native calibration. Output contains options/metrics only,
 // no fingerprints, raw catalog contents, or keys.
-void calibrate(const Options& options, const Host& host, std::ostream& output);
+Plan calibrate(const Options& options, const Host& host, std::ostream& output);
 
 }

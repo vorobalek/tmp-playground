@@ -124,7 +124,7 @@ void tune_cursors(ISearchAlgorithm& algorithm,Plan& p,std::span<const unsigned c
     log<<"tune cursors="<<p.opts.cursors_per_thread<<" sample_bytes="<<sample.size()<<" mib_s="<<winner.speed<<" (untimed scan setup)\n";
 }
 
-void calibrate(const Options& options,const Host& host,std::ostream& output){
+Plan calibrate(const Options& options,const Host& host,std::ostream& output){
     Options seed=options;
     // Defaults are candidates, not assumptions about universal optimality.
     if(!seed.fixed("--index-layout"))seed.index_layout="bitmap";
@@ -199,6 +199,7 @@ void calibrate(const Options& options,const Host& host,std::ostream& output){
     output<<",\"trials\":[";
     for(std::size_t i=0;i<all.size();++i){if(i)output<<',';emit_trial(output,all[i]);}
     output<<"]}\n";
+    return current.plan;
 }
 
 }

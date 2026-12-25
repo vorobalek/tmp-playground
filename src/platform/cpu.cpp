@@ -34,6 +34,9 @@ Host Host::discover(){
                 if(p->Relationship==RelationCache){
                     auto& c=p->Cache;
                     if(c.Level==2||c.Level==3){auto& n=c.Level==2?h.l2:h.l3;n=n?std::min(n,std::size_t(c.CacheSize)):c.CacheSize;}
+                    if(c.Level==3){std::vector<int> group;auto m=c.GroupMask.Mask&mask;
+                        for(int i=0;i<int(sizeof(m)*CHAR_BIT);++i)if(m&(DWORD_PTR(1)<<i))group.push_back(i);
+                        if(!group.empty())h.l3_groups.push_back(std::move(group));}
                 }
                 pos+=p->Size;
             }

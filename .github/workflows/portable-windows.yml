@@ -1,0 +1,89 @@
+name: Portable Windows benchmark
+on:
+  push:
+    paths:
+      - 'portable/**'
+      - 'src/**'
+      - '.github/workflows/portable-windows.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-openssl
+      - name: Build both native variants
+        shell: msys2 {0}
+        run: |
+          set -euxo pipefail
+          g++ --version
+          test -f "$MINGW_PREFIX/lib/libcrypto.a"
+          cmake -S portable -B build-portable -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$MINGW_PREFIX" -DOPENSSL_ROOT_DIR="$MINGW_PREFIX" -DOPENSSL_USE_STATIC_LIBS=TRUE
+          cmake --build build-portable --parallel 4
+          mkdir -p dist
+          cp build-portable/{benchmark,benchmark-avx2,benchmark-zen5,scanner-avx2,scanner-zen5}.exe dist/
+          cp portable/{run-benchmark.cmd,README.txt} dist/
+          mkdir -p dist/licenses
+          for package in mingw-w64-ucrt-x86_64-openssl mingw-w64-ucrt-x86_64-gcc-libs mingw-w64-ucrt-x86_64-libwinpthread; do
+            mkdir -p "dist/licenses/$package"
+            while IFS= read -r license; do
+              if [[ -f "$license" ]]; then cp "$license" "dist/licenses/$package/"; fi
+            done < <(pacman -Ql "$package" | awk '{print $2}' | grep '/share/licenses/' || true)
+          done
+          test -n "$(find dist/licenses/mingw-w64-ucrt-x86_64-openssl -type f -print -quit)"
+          g++ --version > dist/build-info.txt
+          echo "commit=$GITHUB_SHA" >> dist/build-info.txt
+          echo "avx2: -O3 -march=x86-64-v3 -mtune=generic; zen5: -O3 -march=znver5; static C++ runtime and libcrypto" >> dist/build-info.txt
+          for exe in dist/*.exe; do
+            echo "Checking imports: $exe"
+            objdump -p "$exe" | grep -i 'DLL Name' | tee -a dist/imports.txt
+            if objdump -p "$exe" | grep -i 'DLL Name' | grep -Eiv 'DLL Name: (api-ms-win-[^ ]+|ext-ms-win-[^ ]+|kernel32|kernelbase|msvcrt|ucrtbase|bcrypt|crypt32|ws2_32|advapi32|user32|gdi32|psapi|ntdll|secur32|iphlpapi|shell32|ole32|version|winmm|wintrust|ncrypt|shlwapi|rpcrt4)\.dll[[:space:]]*$'; then
+              echo "Non-system DLL import detected"
+              exit 1
+            fi
+          done
+          (cd dist && sha256sum *.exe > SHA256SUMS.txt)
+      - name: Smoke test from clean Windows PATH
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:Path = "$env:SystemRoot\System32;$env:SystemRoot"
+          & .\dist\benchmark.exe --mode smoke --output smoke-results
+          if ($LASTEXITCODE -ne 0) { throw "Portable benchmark exited $LASTEXITCODE" }
+          $r = Get-Content .\dist\smoke-results\avx2.json -Raw | ConvertFrom-Json
+          if (-not $r.completed -or $r.measured -lt 5 -or $r.skipped -ne 0) { throw 'Smoke results incomplete' }
+          if ((@($r.results | Where-Object status -eq 'ok' | ForEach-Object { $_.plan.algorithm } | Sort-Object -Unique)).Count -ne 4) { throw 'Not all algorithms tested' }
+          if (@($r.results | Where-Object { $_.hits -ne 64 }).Count -ne 0) { throw 'Incorrect match count' }
+          $csv = Import-Csv .\dist\smoke-results\avx2.csv
+          if (@($csv).Count -ne $r.measured) { throw 'CSV rows incomplete' }
+          & .\dist\scanner-avx2.exe --help
+          if ($LASTEXITCODE -ne 0) { throw 'Scanner failed to start' }
+          if (Test-Path .\dist\smoke-results\zen5.json) {
+            $z = Get-Content .\dist\smoke-results\zen5.json -Raw | ConvertFrom-Json
+            if (-not $z.completed -or $z.measured -ne $r.measured -or $z.skipped -ne 0) { throw 'Zen 5 smoke results incomplete' }
+            & .\dist\scanner-zen5.exe --help
+            if ($LASTEXITCODE -ne 0) { throw 'Zen 5 scanner failed to start' }
+          }
+          Move-Item .\dist\smoke-results .\smoke-results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scanner-benchmark-windows-x64
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-smoke-results
+          path: smoke-results/*
+          if-no-files-found: error

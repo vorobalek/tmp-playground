@@ -10,6 +10,7 @@ using U = std::uint64_t;
 inline constexpr std::size_t MaxCursorsPerThread = 32;
 struct Host {
     std::vector<int> cores, logical;
+    std::vector<std::vector<int>> l3_groups;
     std::size_t l2=0,l3=0;
     bool topology_known=false;
     static Host discover();

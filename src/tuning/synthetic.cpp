@@ -15,26 +15,28 @@ void put(std::vector<unsigned char>& out, U value, std::size_t n) {
 }
 }
 
+std::size_t SyntheticCatalog::length(std::size_t id) const { return mixed_ ? std::min(MaxLength,length_+(id%3)*8) : length_; }
+
 void SyntheticCatalog::token(std::size_t id, std::array<unsigned char,MaxLength>& out) const {
     U state = mix(U(id) + 0x123456789abcdef0ULL);
-    for (std::size_t i=0;i<length_;++i) {
+    for (std::size_t i=0;i<length(id);++i) {
         if (i%10==0) state=mix(state+0x9e3779b97f4a7c15ULL);
         out[i]=alphabet[(state>>((i%10)*6))&63];
     }
 }
 
-SyntheticCatalog::SyntheticCatalog(const Options& options)
+SyntheticCatalog::SyntheticCatalog(const Options& options, U corpus_seed, bool mixed_lengths)
     : count_(options.count),
       length_(std::min(options.max_secret,std::max({std::size_t(32),std::min(options.shortest,MaxLength),options.fixed("--anchor-bytes")?std::min(options.anchor,options.shortest):std::size_t(0)}))),
-      tags_(count_), data_(options.tune_mib*1024*1024) {
+      mixed_(mixed_lengths), tags_(count_), data_(options.tune_mib*1024*1024) {
     std::array<unsigned char,MaxLength> pattern{};
     for (std::size_t i=0;i<count_;++i) {
         token(i,pattern);
         unsigned len=0;
-        if(!HMAC(EVP_sha256(),fake_key,sizeof(fake_key)-1,pattern.data(),length_,tags_[i].data(),&len)||len!=32)
+        if(!HMAC(EVP_sha256(),fake_key,sizeof(fake_key)-1,pattern.data(),length(i),tags_[i].data(),&len)||len!=32)
             throw std::runtime_error("synthetic HMAC failed");
     }
-    std::mt19937_64 rng(73456);
+    std::mt19937_64 rng(corpus_seed);
     for (std::size_t i=0;i<data_.size();) {
         U random=rng();
         for (unsigned j=0;j<8&&i<data_.size();++j,++i)
@@ -47,22 +49,38 @@ SyntheticCatalog::SyntheticCatalog(const Options& options)
     for (std::size_t i=0;i<injections;++i) {
         const auto id=i*(count_/injections);
         token(id,pattern);
-        const auto offset=(data_.size()-length_)*i/injections;
-        std::copy_n(pattern.begin(),length_,data_.begin()+offset);
+        const auto offset=(data_.size()-length(id))*i/injections;
+        std::copy_n(pattern.begin(),length(id),data_.begin()+offset);
+        ++expected_.hits; expected_.checksum+=U(offset)*1000003+id;
     }
 }
 
 std::vector<unsigned char> SyntheticCatalog::registry(const Plan& p) const {
-    if (p.opts.algorithm!="wm"||p.opts.count!=count_||p.anchor>length_)
+    if (p.opts.count!=count_||p.anchor>length_)
         throw std::runtime_error("synthetic registry plan mismatch");
     std::vector<unsigned char> out;
+    if(p.opts.algorithm=="ac"){
+        out.insert(out.end(),{'A','C','S','2'});put(out,count_,4);
+        std::array<unsigned char,MaxLength> pattern{};
+        for(std::size_t i=0;i<count_;++i){token(i,pattern);put(out,length(i),4);out.insert(out.end(),pattern.begin(),pattern.begin()+length(i));}
+        return out;
+    }
     out.reserve(128+count_*44+p.wm_bytes());
     out.insert(out.end(),{'R','K','S','3'});
     put(out,count_,4);put(out,p.anchor,4);put(out,p.opts.base,8);
-    put(out,p.wm_q,4);put(out,p.wm_slots,8);put(out,p.wm_bits,4);put(out,p.opts.wm_probes,4);
+    put(out,p.wm_q,4);put(out,p.wm_slots,8);put(out,p.wm_bits,4);put(out,p.wm_slots?p.opts.wm_probes:0,4);
     put(out,sizeof(fake_key)-1,4);out.insert(out.end(),fake_key,fake_key+sizeof(fake_key)-1);
 
-    const unsigned maximum=static_cast<unsigned>(p.anchor-p.wm_q+1);
+    if(!p.wm_slots){
+        std::array<unsigned char,MaxLength> pattern{};
+        for(std::size_t i=0;i<count_;++i){
+            token(i,pattern);U anchor=0;
+            for(std::size_t j=0;j<p.anchor;++j)anchor=anchor*p.opts.base+pattern[j];
+            put(out,anchor,8);put(out,length(i),4);out.insert(out.end(),tags_[i].begin(),tags_[i].end());
+        }
+        return out;
+    }
+    const unsigned maximum=p.wm_slots?static_cast<unsigned>(p.anchor-p.wm_q+1):0;
     const unsigned bits=static_cast<unsigned>(p.wm_bits),levels=(1u<<bits)-1,per_byte=8/bits;
     std::array<unsigned,256> decode{},encode{};
     for(unsigned i=0;i<=levels;++i){
@@ -82,7 +100,7 @@ std::vector<unsigned char> SyntheticCatalog::registry(const Plan& p) const {
         token(i,pattern);
         U anchor=0;
         for(std::size_t j=0;j<p.anchor;++j)anchor=anchor*p.opts.base+pattern[j];
-        put(out,anchor,8);put(out,length_,4);
+        put(out,anchor,8);put(out,length(i),4);
         out.insert(out.end(),tags_[i].begin(),tags_[i].end());
         for(unsigned j=0;j<maximum;++j){
             U q=0;

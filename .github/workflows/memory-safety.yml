@@ -1,0 +1,45 @@
+name: Scanner memory and thread safety
+on:
+  push:
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'CMakeLists.txt'
+      - '.github/workflows/memory-safety.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'CMakeLists.txt'
+      - '.github/workflows/memory-safety.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  memory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [rebuild, reuse]
+    name: ASan + UBSan + LSan (${{ matrix.mode }})
+    steps:
+      - uses: actions/checkout@v4
+      - name: In-process stress (10000 iterations)
+        run: python3 tests/run_stress.py --sanitizer address --mode ${{ matrix.mode }} --iterations 10000
+  races:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    name: ThreadSanitizer
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure TSan virtual address space
+        run: |
+          # TSan reserves its shadow address range; high mmap entropy on modern
+          # Linux can overlap it. Only change the ephemeral CI runner.
+          if [ "$(cat /proc/sys/vm/mmap_rnd_bits)" -gt 28 ]; then
+            sudo sysctl -w vm.mmap_rnd_bits=28
+          fi
+      - name: Race detection stress
+        run: python3 tests/run_stress.py --sanitizer thread --mode race --iterations 2000

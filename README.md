@@ -16,6 +16,36 @@ python3 benchmark_autotune.py --size 100000 --workers 4
 Python is only a development/fixture dependency. The Windows release is a
 portable native package; see [portable/README.txt](portable/README.txt).
 
+## Memory and thread safety CI
+`Scanner memory and thread safety` runs independently on engine/test changes,
+on push and pull request, and can be started manually. The Linux harness uses
+the actual production engine (not a mock scanner).
+
+- ASan/UBSan/LSan: 10,000 index rebuild/destruction cycles in one process,
+  across all confirmation layouts and shift widths, plus malformed-registry
+  exception unwinding.
+- ASan/UBSan/LSan: 10,000 scans of a reused 100,000-secret index and pool.
+  Full 1 MiB scans, short/empty inputs and varying cursor counts are checked
+  against known hit counts and checksums.
+- Both monitor live allocated bytes after warmup (64 KiB growth budget) and
+  stable thread count; RSS is recorded for context, not treated as proof of
+  leaks because allocators can retain freed pages. LSan runs explicitly and
+  at process exit.
+- Separate TSan build: 500 index rebuilds, 2,000 pool reuse iterations and
+  200 pool lifecycle rounds, including concurrent independent pools on one
+  immutable index and exception propagation/recovery. The reuse job also
+  runs 100 lifecycle rounds. No sanitizer errors are ignored.
+
+Run locally on Linux:
+```sh
+python3 tests/run_stress.py --sanitizer address --mode rebuild --iterations 10000
+python3 tests/run_stress.py --sanitizer address --mode reuse --iterations 10000
+python3 tests/run_stress.py --sanitizer thread --mode race --iterations 2000
+```
+These tests catch exercised defects, not every possible leak/data race.
+Third-party libcrypto is linked from the runner and is not itself built with
+TSan instrumentation.
+
 ## Layout
 - `src/config/`: validated CLI options and resolved plan.
 - `src/platform/`: CPU topology, cache sizes and process affinity.

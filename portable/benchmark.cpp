@@ -16,7 +16,9 @@
 #include <stdexcept>
 #include <tuple>
 #ifdef _WIN32
+#ifndef NOMINMAX
 #define NOMINMAX
+#endif
 #include <windows.h>
 #include <psapi.h>
 #else
@@ -72,7 +74,7 @@ struct Settings{
             else if(k=="--tune-mib")s.tune_mib=num(v,1,256);
             else if(k=="--tune-trials")s.tune_trials=num(v,1,64);
             else if(k=="--tune-repeats")s.tune_repeats=num(v,1,15);
-            else if(k=="--output")s.output=std::filesystem::u8path(v);
+            else if(k=="--output")s.output=std::filesystem::path(v);
             else throw std::runtime_error("unknown benchmark option "+k);
         }
         return s;

@@ -63,4 +63,5 @@ int wmain(int argc,wchar_t** argv){
         int code=run(root,L"benchmark-zen5.exe",args);if(code)return code;
     }
     std::cout<<"Finished. Inspect results/ (or --output)."<<std::endl;
+    return 0;
 }

@@ -1,0 +1,34 @@
+name: Publish Windows benchmark archive
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-windows-benchmark.yml'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: windows-benchmark-840bd09
+      SOURCE_SHA: 840bd09cbd94f69451135b3b9174404e03c2d8aa
+    steps:
+      - name: Retrieve verified Windows build
+        run: |
+          set -euo pipefail
+          gh run download 51749508868 --name scanner-benchmark-windows-x64 --dir package
+          (cd package && sha256sum -c SHA256SUMS.txt)
+          (cd package && zip -q -r ../scanner-benchmark-windows-x64.zip .)
+          unzip -tq scanner-benchmark-windows-x64.zip
+      - name: Publish archive
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$SOURCE_SHA" --title "Portable Windows x64 benchmark" --notes "Verified Windows Actions build 51749508868. Extract and run run-benchmark.cmd. Both AVX2 and Zen 5 binaries included." 
+          fi
+          gh release upload "$TAG" scanner-benchmark-windows-x64.zip --clobber
+          gh release view "$TAG" --json url,assets
